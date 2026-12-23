@@ -1,0 +1,1 @@
+{"id":"stamp","kind":"graphic","name":"Con dấu","what":"A rubber stamp slams down with a one-word verdict.","when":"A claim is confirmed, denied, banned, failed or done.","secs":[1.6,3],"zone":"card","sfx":"hit","props":{"text":{"type":"text","max":14,"need":true},"tone":{"type":"choice","of":["good","bad","plain"]}},"demo":{"text":"Confirmed","tone":"good"}}

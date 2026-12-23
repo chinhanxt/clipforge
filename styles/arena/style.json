@@ -1,0 +1,65 @@
+{
+  "id": "arena",
+  "name": "Sân đấu",
+  "what": "Stadium broadcast: slanted plates, racing stripes, heavy italics, a running underline.",
+  "for": [
+    "sport",
+    "racing",
+    "competition",
+    "gaming"
+  ],
+  "tones": [
+    "hype",
+    "shock"
+  ],
+  "tokens": {
+    "display": "Saira",
+    "dw": "900",
+    "dx": "80%",
+    "slant": "italic",
+    "case": "uppercase",
+    "track": "-.01em",
+    "accent": "#FF8A1F",
+    "accent-ink": "#0A1226",
+    "accent2": "#2F62D8",
+    "paper": "#FFFFFF",
+    "paper-ink": "#071A3D",
+    "panel": "#071A3D",
+    "radius": "4px",
+    "skew": "-7deg",
+    "text": "Saira",
+    "tw": "700",
+    "enter": "left"
+  },
+  "hook": {
+    "block": "hook-arena",
+    "secs": 2.8
+  },
+  "captions": {
+    "block": "cap-run",
+    "words": 4
+  },
+  "frame": "frame-arena",
+  "transition": "tr-slash",
+  "graphics": [
+    "stat",
+    "versus",
+    "bars",
+    "gauge",
+    "toast",
+    "clock",
+    "stamp",
+    "name",
+    "pointer"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.08:saturation=1.14:brightness=0.0",
+    "css": "contrast(1.08) saturate(1.14) brightness(1)"
+  },
+  "sfx": {
+    "hook": "hit",
+    "cut": "whoosh",
+    "gain": -14
+  },
+  "progress": true
+}

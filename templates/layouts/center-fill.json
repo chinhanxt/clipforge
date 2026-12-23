@@ -1,0 +1,15 @@
+{
+  "id": "center-fill",
+  "name": "Cắt giữa",
+  "engine": "fill",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Cắt thẳng phần giữa khung 9:16, không nền.",
+  "use_when": "Chủ thể luôn ở chính giữa màn hình và không có camera đổi góc.",
+  "params": {},
+  "fallback": null,
+  "tones": []
+}

@@ -1,0 +1,105 @@
+// Cắm AI: a patch bay between ClipForge's tasks and the models on this machine. Autopilot: sources in, clips out.
+import { $, $$, LENGTHS, api, esc, head, icon, paint, seg, segPick, toast, fmtDate, placeThumbs, ask } from "./app.js";
+import { catalog } from "./bank.js";
+import { listen } from "./chat.js";
+
+let off = null;
+export const leaveAI = () => { off?.abort(); off = null; };
+
+const HUE = { claude: "#ff9d6e", codex: "#ffffff", gemini: "#6ea8ff", grok: "#c9cbe0", agy: "#8b7bff", openai: "#2fe0b0" };
+export async function viewAI() {
+  leaveAI(); off = new AbortController();
+  paint(`${head("Cắm AI")}<div class="patch"><div class="skel" style="border-radius:22px"></div></div>`);
+  let d = await api("/api/providers"), sel = null;
+  const tested = {};
+  const draw = () => {
+    paint(`${head("Cắm AI", "Kéo dây từ việc sang AI bạn muốn dùng")}<div class="patch" id="patch"><svg id="wires" aria-hidden="true"></svg>
+      <div class="pcol">${d.tasks.map((t, i) => `<div class="node task glass rise" data-task="${t.id}" style="--i:${i}"><span><b>${esc(t.name)}</b><small>${esc(t.what)}</small></span><i class="jack" style="--c:${HUE[t.provider]}"></i></div>`).join("")}</div>
+      <div class="pcol">${d.providers.map((p, i) => `<div class="node prov glass rise ${p.ready ? "" : "off"} ${sel === p.id ? "on" : ""}" data-prov="${p.id}" style="--i:${i};--c:${HUE[p.id]}"><i class="jack"></i><span><b>${esc(p.name)}</b><small>${tested[p.id] ? tested[p.id] : p.ready ? (p.model || (p.id === "claude" && p.profile ? `hồ sơ ${esc(p.profile)}` : "Đã cài, chưa thử")) : "Chưa cài"}</small></span>
+        <button class="btn sm" data-test="${p.id}" ${p.ready ? "" : "disabled"}>Thử</button></div>`).join("")}</div>
+      <section class="glass pside" id="pside"></section></div>`);
+    wires(); side();
+    $$("[data-test]").forEach((b) => (b.onclick = async (e) => { e.stopPropagation(); b.disabled = true; b.innerHTML = icon("i-loader", "sm spin"); const r = await api(`/api/providers/${b.dataset.test}/test`, { method: "POST" }).catch((x) => ({ error: x.message })); tested[b.dataset.test] = r.ok ? `<em class="ok">Chạy tốt, ${r.seconds} giây</em>` : `<em class="bad">${esc(r.error || "Trả lời sai")}</em>`; if (location.hash === "#/ai") draw(); }));
+    $$("[data-prov]").forEach((n) => (n.onclick = () => { sel = n.dataset.prov; $$("[data-prov]").forEach((x) => x.classList.toggle("on", x === n)); side(); }));
+    $$("[data-task]").forEach((n) => (n.onpointerdown = (e) => pull(e, n)));
+  };
+  const mid = (el, box) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
+  const curve = ([a, b], [c, e]) => `M${a} ${b}C${a + (c - a) * .5} ${b + 24} ${c - (c - a) * .5} ${e + 24} ${c} ${e}`;
+  const wires = (skip) => {
+    const box = $("#patch")?.getBoundingClientRect(); if (!box) return;
+    $("#wires").innerHTML = d.tasks.filter((t) => t.id !== skip).map((t) => { const p = curve(mid($(`[data-task="${t.id}"] .jack`), box), mid($(`[data-prov="${t.provider}"] .jack`), box)); return `<path d="${p}" stroke="${HUE[t.provider]}"/><path class="flow" d="${p}" stroke="${HUE[t.provider]}"/>`; }).join("") + `<path id="loose"/>`;
+  };
+  const pull = (e, n) => {
+    const box = $("#patch").getBoundingClientRect(), from = mid($(".jack", n), box), id = n.dataset.task, t = d.tasks.find((x) => x.id === id);
+    wires(id); n.setPointerCapture(e.pointerId); $("#patch").classList.add("pulling");
+    const over = (m) => document.elementsFromPoint(m.clientX, m.clientY).map((x) => x.closest?.("[data-prov]")).find(Boolean);
+    const move = (m) => { $("#loose").setAttribute("d", curve(from, [m.clientX - box.left, m.clientY - box.top])); $("#loose").setAttribute("stroke", "#fff"); const o = over(m); $$("[data-prov]").forEach((x) => x.classList.toggle("aim", x === o)); };
+    move(e); n.onpointermove = move;
+    n.onpointerup = async (m) => {
+      n.onpointermove = n.onpointerup = null; $("#patch").classList.remove("pulling");
+      const o = over(m);
+      if (o && o.dataset.prov !== t.provider) try { d = await api("/api/providers/route", { method: "POST", body: { task: id, provider: o.dataset.prov } }); toast(`${t.name}: ${o.querySelector("b").textContent}`); } catch (x) { toast(x.message, true); }
+      draw(); $$(".rise").forEach((x) => x.classList.remove("rise"));
+    };
+  };
+  const side = () => {
+    const p = d.providers.find((x) => x.id === sel), el = $("#pside");
+    if (!p) {
+      el.innerHTML = `<h3>Khi AI hết lượt</h3><p class="meta">Chọn AI dự phòng. Việc đang làm tự chuyển sang theo thứ tự này, không dừng.</p><div class="fall">${d.providers.map((x) => { const i = d.fallback.indexOf(x.id); return `<button class="chip ${i >= 0 ? "on" : ""}" data-fb="${x.id}">${i >= 0 ? `<b class="num">${i + 1}</b>` : ""}${esc(x.name)}</button>`; }).join("")}</div>
+        <h3 style="margin-top:14px">Dùng từ Claude Code</h3><p class="meta">Điều khiển ClipForge từ terminal của bạn:</p><code class="cmd">claude mcp add -t http clipforge ${location.origin}/mcp</code><button class="btn sm" id="copy">Chép lệnh</button>`;
+      $$("[data-fb]").forEach((b) => (b.onclick = async () => { const o = d.fallback.includes(b.dataset.fb) ? d.fallback.filter((x) => x !== b.dataset.fb) : [...d.fallback, b.dataset.fb]; d = await api("/api/providers-fallback", { method: "POST", body: { order: o } }); side(); }));
+      $("#copy").onclick = () => navigator.clipboard.writeText($(".cmd").textContent).then(() => toast("Đã chép"));
+      return;
+    }
+    el.innerHTML = `<form class="stack" id="pf"><h3>${esc(p.name)}</h3>
+      <label class="field">Model<input type="text" name="model" list="models" value="${esc(p.model)}" placeholder="${p.id === "openai" ? "ví dụ qwen3:14b" : "Mặc định của tài khoản"}"><datalist id="models">${p.models.map((m) => `<option>${m}</option>`).join("")}</datalist></label>
+      ${p.profiles ? `<label class="field">Tài khoản Claude trên máy<select name="profile"><option value="">Đang đăng nhập</option>${p.profiles.map((x) => `<option ${x === p.profile ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}
+      ${p.id === "openai" ? `<label class="field">Địa chỉ<input type="text" name="base_url" value="${esc(p.base_url)}"></label><label class="field">Khoá API<input type="password" name="key" autocomplete="off" placeholder="${p.has_key ? "Đã lưu" : "Để trống nếu chạy trên máy"}"></label><p class="meta">Dùng được với Ollama, LM Studio, OpenRouter và mọi máy chủ kiểu OpenAI.</p>` : ""}
+      ${p.id === "agy" ? `<a class="btn sm" href="#/accounts">Quản lý tài khoản agy</a>` : ""}
+      <button class="btn lime">Lưu</button><button type="button" class="btn" id="back">Xong</button></form>`;
+    $("#back").onclick = () => { sel = null; $$("[data-prov]").forEach((x) => x.classList.remove("on")); side(); };
+    $("#pf").onsubmit = async (e) => { e.preventDefault(); const b = Object.fromEntries(new FormData(e.target)); if (!b.key) delete b.key; d = await api(`/api/providers/${p.id}`, { method: "POST", body: b }); delete tested[p.id]; toast("Đã lưu"); draw(); };
+  };
+  if (location.hash !== "#/ai") return;
+  draw();
+  addEventListener("resize", () => wires(), { signal: off.signal });
+  setTimeout(() => location.hash === "#/ai" && wires(), 900);           // after the entrance motion settles
+}
+
+export async function viewAutopilot() {
+  leaveAI(); off = new AbortController();
+  paint(`${head("Autopilot")}<div class="auto"><div class="glass skel"></div><div class="glass skel"></div></div>`);
+  const [cat, acc] = await Promise.all([catalog(), api("/api/accounts")]);
+  let s = await api("/api/autopilot");
+  if (location.hash !== "#/autopilot") return;
+  const set = async (ch) => { try { s = await api("/api/autopilot", { method: "POST", body: ch }); return true; } catch (e) { toast(e.message, true); s = await api("/api/autopilot"); return false; } finally { draw(); } };
+  const draw = () => {
+    if (location.hash !== "#/autopilot") return;
+    const chans = acc.filter((a) => a.status === "ok");
+    const flow = [["i-globe", s.sources.length, "nguồn"], ["i-scissors", `${s.today}/${s.per_day}`, "clip hôm nay"], ["i-shield", `≥ ${s.min_score}`, "điểm"], [{ keep: "i-film", drive: "i-upload", post: "i-calendar" }[s.deliver], { keep: "Thư viện", drive: "Drive", post: "Đăng" }[s.deliver], ""]];
+    paint(`${head("Autopilot", "", `<span class="meta">${esc(s.doing || (s.on ? "Đang canh nguồn" : "Đang tắt"))}</span><button class="btn ${s.on ? "" : "lime"} lg" id="sw">${icon(s.on ? "i-pause" : "i-play")}${s.on ? "Tạm dừng" : "Bật"}</button>`)}
+    <div class="belt ${s.on ? "run" : ""}">${flow.map(([ic, n, x], i) => `${i ? `<i class="link"></i>` : ""}<div class="stop"><span>${icon(ic)}</span><b class="num">${n}</b><small>${x || "&nbsp;"}</small></div>`).join("")}</div>
+    <div class="auto"><section class="glass pad scroll stack">
+      <div><div class="label">Nguồn theo dõi</div><div class="srcs2">${s.sources.map((x, i) => `<div class="srow">${icon("i-link", "sm")}<span title="${esc(x.url)}">${esc(x.name || x.url.replace(/^https?:\/\/(www\.)?/, ""))}</span><button class="btn sm icon" data-rm="${i}" title="Bỏ">${icon("i-x", "sm")}</button></div>`).join("")}</div>
+        <form class="addsrc" id="addsrc"><input type="text" name="url" placeholder="Link kênh, playlist hoặc trang video" required><button class="btn icon" title="Thêm">${icon("i-plus")}</button></form></div>
+      <label class="field">Chỉ lấy video có chữ trong tên (cách nhau bằng dấu phẩy)<input type="text" id="match" value="${esc(s.match)}" placeholder="Để trống: lấy hết"></label>
+      <div><div class="label">Clip mỗi ngày</div>${seg([1, 2, 3, 5, 8].map((n) => [n, n]), s.per_day, "data-day", "full lime")}</div>
+      <div><div class="label">Độ dài</div>${seg(Object.entries(LENGTHS), s.length, "data-len", "full")}</div>
+      <div><div class="label">Điểm tối thiểu</div>${seg([70, 75, 80, 85, 90].map((n) => [n, n]), s.min_score, "data-min", "full")}</div>
+      <label class="field">Phong cách<select id="style"><option value="auto">Tự học theo lượt xem</option>${cat.styles.map((x) => `<option value="${x.id}" ${x.id === s.style ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <div><div class="label">Xong thì</div>${seg([["keep", "Giữ lại"], ["drive", "Gửi Drive"], ["post", "Tự đăng"]], s.deliver, "data-to", "full")}</div>
+      ${s.deliver === "post" ? `<label class="field">Kênh<select id="chan"><option value="">Chọn kênh</option>${chans.map((a) => `<option value="${a.id}" ${a.id === s.channel ? "selected" : ""}>${esc(a.name || a.handle)}</option>`).join("")}</select></label><label class="field">Giờ đăng<input type="text" id="times" value="${esc(s.times.join(", "))}"></label>` : ""}
+    </section><section class="glass pad scroll"><div class="label">Nhật ký</div><div class="alog">${s.log.map((l) => `<a ${l.job ? `href="#/job/${l.job}"` : ""}><small class="num">${fmtDate(l.at)}</small>${esc(l.text)}</a>`).join("") || `<p class="meta">Chưa chạy lần nào. Thêm nguồn rồi bật.</p>`}</div>
+      ${Object.keys(s.styles).length ? `<div class="label" style="margin-top:24px">Lượt xem theo phong cách</div><div class="sbars">${Object.entries(s.styles).map(([k, v], _, a) => `<div><span>${esc(cat.styles.find((x) => x.id === k)?.name || k)}</span><i style="width:${Math.max(3, (v.views / Math.max(1, a[0][1].views)) * 100)}%"></i><b class="num">${v.views.toLocaleString("vi-VN")}</b></div>`).join("")}</div>` : ""}</section></div>`);
+    $("#sw").onclick = async () => { if (!s.on && s.deliver === "post" && !(await ask("Bật tự đăng? Clip đạt điểm sẽ lên kênh theo giờ đã đặt.", null, "Bật"))) return; set({ on: !s.on }); };
+    $("#addsrc").onsubmit = (e) => { e.preventDefault(); set({ sources: [...s.sources, { url: e.target.url.value.trim(), name: "" }] }); };
+    $$("[data-rm]").forEach((b) => (b.onclick = () => set({ sources: s.sources.filter((_, i) => i !== +b.dataset.rm) })));
+    for (const [a, k, num] of [["data-day", "per_day", 1], ["data-len", "length"], ["data-min", "min_score", 1], ["data-to", "deliver"]]) $$(`[${a}]`).forEach((b) => (b.onclick = () => { const v = b.getAttribute(a); segPick(b.parentElement, a, v); setTimeout(() => set({ [k]: num ? +v : v }), 260); }));
+    $("#match").onchange = (e) => set({ match: e.target.value }); $("#style").onchange = (e) => set({ style: e.target.value });
+    if ($("#chan")) $("#chan").onchange = (e) => set({ channel: e.target.value });
+    if ($("#times")) $("#times").onchange = (e) => { const t = e.target.value.split(",").map((x) => x.trim()).filter((x) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(x)); t.length ? set({ times: t }) : toast("Giờ dạng 20:00, 22:00", true); };
+    placeThumbs();
+  };
+  draw();
+  listen("autopilot", async () => { s = await api("/api/autopilot"); draw(); }, off.signal);
+}

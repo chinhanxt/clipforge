@@ -1,0 +1,4 @@
+export default ({html, css, icon}) => ({
+  css: css`.s{position:absolute;right:170px;bottom:420px;display:flex;flex-direction:column;gap:34px;align-items:center;font:700 32px Inter;text-shadow:0 2px 10px #000;font-size:32px}.s svg{font-size:74px;filter:drop-shadow(0 3px 8px #0008)}.s div{display:flex;flex-direction:column;align-items:center;gap:6px;animation:right .4s calc(.35s + var(--i)*.07s) var(--out) backwards}.h{position:absolute;left:190px;bottom:380px;font:700 42px Inter;display:flex;gap:18px;align-items:center;text-shadow:0 2px 10px #000;animation:rise .4s .4s var(--out) backwards}.h i{width:68px;height:68px;border-radius:50%;background:conic-gradient(#FFB020,#E1306C,#833AB4,#FFB020)}`,
+  html: p => html`<div class="fill bye" data-box><div class="s">${['heart', 'message-circle', 'send'].map((x, i) => html`<div style="--i:${i}">${icon(x)}${i ? '' : p.likes || ''}</div>`)}</div><div class="h"><i></i>${p.handle}</div></div>`,
+});

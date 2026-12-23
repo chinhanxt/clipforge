@@ -1,0 +1,1 @@
+{"id":"hook-card","kind":"hook","name":"Thẻ trắng","what":"White rounded card with a one-sentence story; the action words are in the accent colour.","when":"Any topic; the safest viral headline.","secs":3.2,"props":{"text":{"type":"rich","max":80,"need":true}},"demo":{"text":"He tried to rob the store and the *clerk fought back*"}}

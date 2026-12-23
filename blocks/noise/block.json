@@ -1,0 +1,1 @@
+{"id": "noise", "kind": "effect", "group": "reels", "name": "Chồng ảnh sau đầu", "what": "Pictures of the clip pile up behind the head, one every quarter second.", "when": "Too much content, too many options, chaos.", "secs": [1.8, 4], "layers": ["back"], "sfx": "paper", "props": {"count": {"type": "number", "min": 4, "max": 18}}, "demo": {"count": 12}, "person": true}

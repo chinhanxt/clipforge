@@ -1,0 +1,6 @@
+export default ({html, css, ease, prog, count}) => ({
+  css: css`.g{position:absolute;left:44px;top:190px;width:600px;height:440px;padding:34px 38px;border-radius:44px;background:linear-gradient(150deg,#ffffff33,#0c0e1699 60%);border:2px solid #ffffff66;box-shadow:0 30px 80px #000a,inset 0 2px 0 #fff9;animation:grow .5s .2s var(--back) backwards}.l{font:700 28px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.06em;opacity:.85}.v{font:800 130px/1.1 Inter;letter-spacing:-.05em}svg.a{position:absolute;left:38px;bottom:32px;width:520px;height:150px;overflow:visible}`,
+  html: p => html`<div class="fill bye"><div class="g" data-box><div class="l">${p.label}</div><div class="v num">${p.value}</div><svg class="a" viewBox="0 0 520 150"><g class="ln"><path d="M0 138C100 130 150 118 230 100S380 40 520 6V150H0Z" fill="#30E07D" opacity=".25"/><path d="M0 138C100 130 150 118 230 100S380 40 520 6" fill="none" stroke="#30E07D" stroke-width="10" stroke-linecap="round"/></g></svg></div></div>`,
+  ready(root, p) { const n = root.querySelector('.v'); return {n, l: [...root.querySelectorAll('.ln')]}; }, busy: () => [[0, 1.8]],
+  seek(root, t, p, {mem}) { const k = ease.inout(prog(t, .25, 1.3)); mem.n.textContent = count(p.value, k); mem.l.forEach(e => e.style.clipPath = `inset(-20px ${100 - 100 * k}% -20px -20px)`); },
+});

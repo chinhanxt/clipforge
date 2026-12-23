@@ -1,0 +1,65 @@
+{
+  "id": "ink",
+  "name": "Giấy và mực",
+  "what": "Editorial collage: torn paper, heavy serif, a yellow marker, stop-motion steps.",
+  "for": [
+    "story",
+    "history",
+    "documentary",
+    "education",
+    "news"
+  ],
+  "tones": [
+    "story",
+    "drama"
+  ],
+  "tokens": {
+    "display": "Playfair",
+    "dw": "850",
+    "track": "-.015em",
+    "accent": "#C8321F",
+    "accent-ink": "#FFFDF6",
+    "accent2": "#1F4E5F",
+    "paper": "#F6EFE0",
+    "paper-ink": "#17130E",
+    "hi": "#FFD23F",
+    "radius": "3px",
+    "text": "Newsreader",
+    "tw": "600",
+    "enter": "paper",
+    "shadow": "0 3px 0 #cdbf9f, 0 22px 34px #0007",
+    "handle-ink": "#5b4d33",
+    "handle-shadow": "none"
+  },
+  "hook": {
+    "block": "hook-paper",
+    "secs": 3.4
+  },
+  "captions": {
+    "block": "cap-marker",
+    "words": 5
+  },
+  "frame": "frame-paper",
+  "transition": "tr-paper",
+  "graphics": [
+    "timeline",
+    "quote",
+    "stat",
+    "list",
+    "note",
+    "name",
+    "versus",
+    "stamp",
+    "checks",
+    "pointer"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.04:saturation=0.92:brightness=0.0,colorbalance=rm=0.03:bm=-0.03:rh=0.015:bh=-0.015",
+    "css": "contrast(1.04) saturate(0.92) brightness(1) sepia(0.04)"
+  },
+  "sfx": {
+    "hook": "paper",
+    "cut": "paper",
+    "gain": -14
+  }
+}

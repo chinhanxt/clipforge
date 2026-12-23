@@ -1,0 +1,70 @@
+{
+  "id": "swiss",
+  "name": "Lưới Thuỵ Sĩ",
+  "what": "Strict grid, huge black type, one red. Numbers are the heroes.",
+  "for": [
+    "data",
+    "business",
+    "tech",
+    "design",
+    "sport"
+  ],
+  "tones": [
+    "advice",
+    "shock"
+  ],
+  "tokens": {
+    "display": "Archivo",
+    "dw": "900",
+    "dx": "112%",
+    "track": "-.04em",
+    "accent": "#FF3B20",
+    "accent-ink": "#FFFFFF",
+    "accent2": "#0C0C0C",
+    "paper": "#F3F1EC",
+    "paper-ink": "#0C0C0C",
+    "radius": "0px",
+    "text": "Archivo",
+    "tw": "650",
+    "enter": "wipeup",
+    "shadow": "0 24px 50px #0006",
+    "trans": "#0C0C0C",
+    "handle-ink": "#0c0c0c",
+    "handle-shadow": "none",
+    "dlh": ".98"
+  },
+  "hook": {
+    "block": "hook-swiss",
+    "secs": 3
+  },
+  "captions": {
+    "block": "cap-fill",
+    "words": 3,
+    "on_frame": {
+      "ink": "#0C0C0C",
+      "cap-glow": "none"
+    }
+  },
+  "frame": "frame-swiss",
+  "transition": "tr-blinds",
+  "graphics": [
+    "stat",
+    "bars",
+    "versus",
+    "list",
+    "timeline",
+    "gauge",
+    "checks",
+    "note"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.08:saturation=0.95:brightness=0.0",
+    "css": "contrast(1.08) saturate(0.95) brightness(1)"
+  },
+  "sfx": {
+    "hook": "tick",
+    "cut": "tick",
+    "gain": -15
+  },
+  "progress": true
+}

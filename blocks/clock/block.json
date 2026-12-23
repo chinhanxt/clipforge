@@ -1,0 +1,1 @@
+{"id":"clock","kind":"graphic","name":"Nhảy thời gian","what":"Clock face whose hands spin forward, with the elapsed time in words.","when":"Time jumps: later, hours in, days left.","secs":[1.6,2.8],"zone":"card","sfx":"tick","props":{"text":{"type":"text","max":24,"need":true}},"demo":{"text":"3 hours later"}}

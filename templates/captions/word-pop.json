@@ -1,0 +1,27 @@
+{
+  "id": "word-pop",
+  "name": "Từng chữ bật",
+  "modes": [
+    "gaming",
+    "sports"
+  ],
+  "description": "Mỗi lần một chữ, cỡ lớn, bật lên theo nhịp nói.",
+  "use_when": "Đoạn ngắn, lời ít mà dồn dập: la hét, đếm ngược, câu cửa miệng.",
+  "style": {
+    "font": "Anton",
+    "size": 128,
+    "color": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": 8,
+    "outline_color": "#000000",
+    "shadow": 3,
+    "box": false,
+    "uppercase": true,
+    "words": 1,
+    "mode": "word",
+    "pop": true
+  },
+  "tones": [
+    "shock"
+  ]
+}

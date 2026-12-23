@@ -1,0 +1,1 @@
+{"id": "uninstall", "kind": "effect", "group": "cards", "name": "Thanh gỡ cài đặt", "what": "An uninstall window fills up, then the frame glitches.", "when": "Quitting, deleting, giving up on something.", "secs": [2, 3.6], "layers": ["front"], "sfx": "glitch", "props": {"text": {"type": "text", "max": 24, "need": true}}, "demo": {"text": "Uninstalling excuses"}}

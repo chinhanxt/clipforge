@@ -1,0 +1,1 @@
+{"id": "tap", "kind": "effect", "group": "cards", "name": "Bấm theo dõi", "what": "A Follow button pops up, gets tapped and flips to Following.", "when": "The call to follow.", "secs": [1.8, 3], "layers": ["front"], "sfx": "pop", "props": {"text": {"type": "text", "max": 16}, "done": {"type": "text", "max": 16}}, "demo": {"text": "Follow", "done": "Following"}}

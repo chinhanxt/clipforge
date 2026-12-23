@@ -1,0 +1,20 @@
+{
+  "id": "cam-top",
+  "name": "Facecam trên, game dưới",
+  "engine": "split",
+  "modes": [
+    "gaming"
+  ],
+  "description": "Webcam streamer chiếm 40% trên, gameplay 60% dưới.",
+  "use_when": "Stream game có khung webcam, cần thấy cả pha game lẫn phản ứng. Mặc định cho gaming.",
+  "params": {
+    "cam_ratio": 0.4
+  },
+  "fallback": "fit-blur",
+  "tones": [
+    "hype",
+    "story",
+    "advice",
+    "drama"
+  ]
+}

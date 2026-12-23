@@ -1,0 +1,1 @@
+{"id": "reject-stamp", "kind": "effect", "group": "cards", "name": "Dấu đỏ đóng xuống", "what": "A big red rubber stamp slams onto the screen.", "when": "A no, a fail, a rejection.", "secs": [1.4, 2.8], "layers": ["front"], "sfx": "hit", "props": {"text": {"type": "text", "max": 14, "need": true}, "color": {"type": "color"}}, "demo": {"text": "REJECTED"}}

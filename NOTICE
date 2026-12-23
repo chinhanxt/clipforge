@@ -1,0 +1,25 @@
+ClipForge stands on this work. Thank you.
+
+Ideas redrawn from scratch as ClipForge blocks
+  claude-reel-effects      MIT, (c) Vibha Ramprakash and Adam Digital
+                           https://github.com/adamgodigital/claude-reel-effects
+                           The 55 effects under blocks/ with "kind": "effect" follow its catalogue.
+
+Code patterns
+  autoclip                 MIT, the tolerant JSON reader in clipforge/llm.py
+  Bodila51                 MIT, see assets/GTAVI-CLAUDECODE-LICENSE.txt
+
+Models (assets/models)
+  YuNet face detection     MIT, OpenCV Zoo
+  PP-OCRv3 text detection  Apache-2.0, PaddlePaddle / OpenCV Zoo
+  MODNet portrait matting  Apache-2.0, Zhanghan Ke et al.; downloaded on first use
+
+Icons
+  Lucide                   ISC, engine/icons.js and web/index.html
+  Simple Icons             CC0-1.0, engine/logos.js. The marks belong to their owners.
+
+Fonts (engine/fonts, web/fonts, assets/fonts)
+  Anton, Archivo, Baloo 2, Bangers, Be Vietnam Pro, Bricolage Grotesque, Inter, Itim, JetBrains Mono,
+  Newsreader, Paytone One, Playfair, Saira   SIL Open Font License 1.1, assets/fonts/OFL.txt
+
+Programs it calls, not included: FFmpeg, yt-dlp, faster-whisper, Google Chrome, Claude Code and other AI command lines.

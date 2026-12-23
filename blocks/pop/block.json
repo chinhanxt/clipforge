@@ -1,0 +1,1 @@
+{"id":"pop","kind":"graphic","name":"Biểu tượng kèm chữ","what":"One icon in a badge with one or two words under it.","when":"A single idea, object or place is named and a picture of it helps.","secs":[1.6,3],"zone":"card","sfx":"pop","props":{"icon":{"type":"icon","need":true},"text":{"type":"text","max":20,"need":true}},"demo":{"icon":"car","text":"Free car"}}

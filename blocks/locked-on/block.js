@@ -1,0 +1,5 @@
+export default ({html, css}) => ({
+  css: css`.b{position:absolute;left:var(--hx);top:calc(var(--hy) - 20px);width:calc(var(--hw)*1.8);height:calc(var(--hw)*2.2);transform:translate(-50%,-50%)}.b i{position:absolute;width:90px;height:90px;border:9px solid #fff;filter:drop-shadow(0 3px 8px #0009)}.b i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.b i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.b i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.b i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+    .x{animation:lk .4s var(--out) backwards;width:100%;height:100%;position:relative}@keyframes lk{from{opacity:0;transform:scale(1.7)}}.t{position:absolute;left:0;right:0;top:calc(100% + 24px);text-align:center;font:700 36px 'JetBrains Mono';text-shadow:0 2px 12px #000}`,
+  html: p => html`<div class="fill bye"><div class="b"><div class="x" data-box><i></i><i></i><i></i><i></i>${p.text && html`<div class="t">${p.text}</div>`}</div></div></div>`,
+});

@@ -1,0 +1,8 @@
+export default ({html, css, ease, prog, count}) => ({
+  css: css`.o{position:absolute;left:0;right:0;display:flex;justify-content:center}.under{top:min(1240px,calc(var(--hy) + var(--hw)*1.5))}.above{top:max(176px,calc(var(--ht) - 330px))}
+    .q{border-radius:34px;box-shadow:0 26px 70px #000a;color:#fff;background:#12141cEE;border:2px solid #ffffff26}.g{position:relative;width:820px;height:470px;padding:38px 44px;border-radius:52px;background:linear-gradient(150deg,#ffffff38,#0c0e16b8 60%);border:2px solid #ffffff66;box-shadow:0 30px 80px #000a,inset 0 2px 0 #fff9;animation:grow .5s var(--back) backwards}
+    .l{font:700 32px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;opacity:.8}.v{position:absolute;right:44px;top:26px;font:800 124px/1 Inter;letter-spacing:-.05em}svg.a{position:absolute;left:44px;right:44px;bottom:36px;width:732px;height:250px;overflow:visible}`,
+  html: p => html`<div class="o under bye"><div class="g" data-box><div class="l">${p.label}</div><div class="v num">${p.value}</div><svg class="a" viewBox="0 0 732 250"><g class="ln"><path d="M0 230C120 222 170 190 260 178S420 150 500 96 640 40 732 8V250H0Z" fill="#30E07D" opacity=".25"/><path d="M0 230C120 222 170 190 260 178S420 150 500 96 640 40 732 8" fill="none" stroke="#30E07D" stroke-width="11" stroke-linecap="round"/></g></svg></div></div>`,
+  ready(root, p) { const n = root.querySelector('.v'); return {n, l: [...root.querySelectorAll('.ln')]}; }, busy: () => [[0, 1.8]],
+  seek(root, t, p, {mem}) { const k = ease.inout(prog(t, .25, 1.3)); mem.n.textContent = count(p.value, k); mem.l.forEach(e => e.style.clipPath = `inset(-20px ${100 - 100 * k}% -20px -20px)`); },
+});

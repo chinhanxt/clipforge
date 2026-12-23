@@ -1,0 +1,20 @@
+{
+  "id": "face-track",
+  "name": "Bám người nói",
+  "engine": "face",
+  "modes": [
+    "podcast"
+  ],
+  "description": "Khung dọc cắt full chiều cao, khoá vào mặt lớn nhất; tự đặt lại mỗi lần đổi góc máy.",
+  "use_when": "Podcast/phỏng vấn có cảnh cận một người nói, hoặc vlog một người. Mặc định cho podcast.",
+  "params": {},
+  "fallback": "fit-blur",
+  "tones": [
+    "story",
+    "advice",
+    "drama",
+    "funny",
+    "hype",
+    "shock"
+  ]
+}

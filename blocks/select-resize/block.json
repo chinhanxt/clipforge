@@ -1,0 +1,1 @@
+{"id": "select-resize", "kind": "effect", "group": "behind", "name": "Kéo to con số", "what": "A blue selection box grabs a number above the head and a cursor drags it bigger.", "when": "Growth: 2X, 10K, +300%.", "secs": [1.8, 3.2], "layers": ["back"], "sfx": "rise", "props": {"text": {"type": "text", "max": 8, "need": true}}, "demo": {"text": "2X"}, "person": true}

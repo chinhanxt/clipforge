@@ -1,0 +1,69 @@
+{
+  "id": "aurora",
+  "name": "Cực quang",
+  "what": "Modern and glossy: dark glass, violet to blue light, a highlight that slides from word to word.",
+  "for": [
+    "tech",
+    "ai",
+    "business",
+    "education",
+    "any"
+  ],
+  "tones": [
+    "advice",
+    "story",
+    "hype"
+  ],
+  "tokens": {
+    "display": "Inter",
+    "dw": "800",
+    "track": "-.03em",
+    "accent": "#B8F60D",
+    "accent-ink": "#0B0F1E",
+    "accent2": "#6574FF",
+    "ink": "#FFFFFF",
+    "paper": "#10142FF2",
+    "paper-ink": "#F3F5FF",
+    "accent-text": "#B8F60D",
+    "line": "#FFFFFF2A",
+    "stroke": "2px",
+    "radius": "34px",
+    "text": "Inter",
+    "tw": "600",
+    "enter": "rise"
+  },
+  "hook": {
+    "block": "hook-glass",
+    "secs": 3
+  },
+  "captions": {
+    "block": "cap-pill",
+    "words": 4
+  },
+  "frame": "frame-aurora",
+  "transition": "tr-iris",
+  "graphics": [
+    "stat",
+    "bars",
+    "list",
+    "versus",
+    "quote",
+    "timeline",
+    "pop",
+    "note",
+    "gauge",
+    "checks",
+    "name",
+    "poll"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.04:saturation=1.08:brightness=0.0",
+    "css": "contrast(1.04) saturate(1.08) brightness(1)"
+  },
+  "sfx": {
+    "hook": "shimmer",
+    "cut": "whoosh",
+    "gain": -16
+  },
+  "progress": true
+}

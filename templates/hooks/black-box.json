@@ -1,0 +1,26 @@
+{
+  "id": "black-box",
+  "name": "Hộp đen",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Chữ trắng trên hộp đen ở trên cùng.",
+  "use_when": "Không khí nghiêm túc, bí ẩn, kể chuyện.",
+  "style": {
+    "font": "Be Vietnam Pro Black",
+    "size": 64,
+    "color": "#FFFFFF",
+    "bg": "#111111",
+    "outline": 20,
+    "position": "top",
+    "seconds": 3.0,
+    "uppercase": true,
+    "anim": "fade"
+  },
+  "tones": [
+    "drama",
+    "story"
+  ]
+}

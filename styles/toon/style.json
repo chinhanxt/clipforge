@@ -1,0 +1,66 @@
+{
+  "id": "toon",
+  "name": "Truyện tranh",
+  "what": "Comic page: thick ink outlines, bursts, halftone, bouncing letters.",
+  "for": [
+    "comedy",
+    "fails",
+    "gaming",
+    "animation",
+    "kids"
+  ],
+  "tones": [
+    "funny"
+  ],
+  "tokens": {
+    "display": "Bangers",
+    "dw": "400",
+    "track": ".02em",
+    "accent": "#FFE14A",
+    "accent-ink": "#14101F",
+    "accent2": "#FF4F8B",
+    "paper": "#FFFFFF",
+    "paper-ink": "#14101F",
+    "line": "#14101F",
+    "stroke": "8px",
+    "radius": "26px",
+    "text": "'Be Vietnam Pro'",
+    "tw": "800",
+    "enter": "punch",
+    "shadow": "10px 12px 0 #14101F",
+    "handle-ink": "#14101f",
+    "handle-shadow": "none",
+    "accent-text": "#FF4F8B"
+  },
+  "hook": {
+    "block": "hook-toon",
+    "secs": 2.6
+  },
+  "captions": {
+    "block": "cap-toon",
+    "words": 3
+  },
+  "frame": "frame-toon",
+  "transition": "tr-iris",
+  "graphics": [
+    "pop",
+    "chat",
+    "stamp",
+    "stat",
+    "poll",
+    "checks",
+    "clock",
+    "toast",
+    "pointer",
+    "versus"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.06:saturation=1.22:brightness=0.0",
+    "css": "contrast(1.06) saturate(1.22) brightness(1)"
+  },
+  "sfx": {
+    "hook": "boing",
+    "cut": "whoosh",
+    "gain": -13
+  }
+}

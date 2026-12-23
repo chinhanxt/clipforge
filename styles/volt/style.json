@@ -1,0 +1,63 @@
+{
+  "id": "volt",
+  "name": "Điện quang",
+  "what": "Arcade energy: slanted slabs, one huge word at a time, lime on black and violet.",
+  "for": [
+    "gaming",
+    "stream",
+    "action"
+  ],
+  "tones": [
+    "hype",
+    "shock"
+  ],
+  "tokens": {
+    "display": "Anton",
+    "dw": "400",
+    "case": "uppercase",
+    "track": ".005em",
+    "accent": "#B8F60D",
+    "accent-ink": "#0B0F1E",
+    "accent2": "#8103FC",
+    "paper": "#FFFFFF",
+    "paper-ink": "#0B0F1E",
+    "radius": "0px",
+    "skew": "-6deg",
+    "text": "'Be Vietnam Pro'",
+    "tw": "800",
+    "enter": "punch",
+    "shadow": "12px 14px 0 #0b0716, 0 26px 60px #0008"
+  },
+  "hook": {
+    "block": "hook-slab",
+    "secs": 2.8
+  },
+  "captions": {
+    "block": "cap-word",
+    "words": 2
+  },
+  "frame": "frame-volt",
+  "transition": "tr-slash",
+  "graphics": [
+    "stat",
+    "versus",
+    "stamp",
+    "pop",
+    "toast",
+    "clock",
+    "gauge",
+    "pointer",
+    "bars",
+    "poll"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.08:saturation=1.18:brightness=0.0",
+    "css": "contrast(1.08) saturate(1.18) brightness(1)"
+  },
+  "sfx": {
+    "hook": "hit",
+    "cut": "whoosh",
+    "gain": -13
+  },
+  "progress": true
+}

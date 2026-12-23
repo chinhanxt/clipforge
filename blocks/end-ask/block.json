@@ -1,0 +1,1 @@
+{"id":"end-ask","kind":"end","name":"Câu hỏi cuối","what":"Last seconds: one question for the comments and the channel handle.","secs":[2,2.8],"zone":"card","sfx":"soft","props":{"text":{"type":"rich","max":60,"need":true},"cta":{"type":"text","max":22}},"demo":{"text":"What would *you* have stolen?","cta":"Tell me below"}}

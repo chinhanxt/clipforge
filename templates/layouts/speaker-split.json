@@ -1,0 +1,13 @@
+{
+  "id": "speaker-split",
+  "name": "2 người nói",
+  "engine": "speaker_split",
+  "modes": [
+    "podcast"
+  ],
+  "description": "Chia đôi trên/dưới, mỗi nửa bám một người.",
+  "use_when": "Hai người đối đáp qua lại liên tục trong cùng một khung rộng (tranh luận, hỏi đáp nhanh). Không dùng khi chỉ một người nói phần lớn thời gian.",
+  "params": {},
+  "fallback": "face-track",
+  "tones": []
+}

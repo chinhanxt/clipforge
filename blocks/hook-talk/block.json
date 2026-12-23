@@ -1,0 +1,1 @@
+{"id":"hook-talk","kind":"hook","name":"Câu nói lớn","what":"The sentence itself, large and left aligned, words arriving one by one; the key words in serif italic with a hand-drawn underline.","when":"Podcast, interview, advice.","secs":3.2,"props":{"text":{"type":"rich","max":80,"need":true}},"demo":{"text":"That is not strength. *This is.*"}}

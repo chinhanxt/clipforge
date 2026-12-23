@@ -1,0 +1,26 @@
+{
+  "id": "white-box",
+  "name": "Hộp trắng",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Chữ đen trên hộp trắng ở trên cùng, 3 giây.",
+  "use_when": "Trung tính, hợp mọi chủ đề. Mặc định.",
+  "style": {
+    "font": "Be Vietnam Pro Black",
+    "size": 64,
+    "color": "#111111",
+    "bg": "#FFFFFF",
+    "outline": 20,
+    "position": "top",
+    "seconds": 3.0,
+    "uppercase": true,
+    "anim": "fade"
+  },
+  "tones": [
+    "story",
+    "advice"
+  ]
+}

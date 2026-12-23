@@ -1,0 +1,1 @@
+{"id": "tape-label", "kind": "effect", "group": "cards", "name": "Băng dính vàng", "what": "A strip of yellow tape with one line lands on the chest.", "when": "A dry comment or label for the person or thing on screen.", "secs": [1.6, 3.5], "layers": ["front"], "sfx": "paper", "props": {"text": {"type": "text", "max": 26, "need": true}}, "demo": {"text": "your own reels"}}

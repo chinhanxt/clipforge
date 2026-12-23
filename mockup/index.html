@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ClipForge — mockup</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#141824;--mute:#6b7285;--line:#e6e8ef;--acc:#3b5bfd;--acc2:#eef1ff;--ok:#16a34a;--warn:#f59e0b;--tt:#000;--yt:#ff0033}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{background:#0f1324;color:#c9cee0;padding:20px 14px}
+nav .logo{font-weight:800;font-size:19px;color:#fff;margin:0 8px 24px}nav .logo b{color:#8ea2ff}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;margin-bottom:2px}
+nav a.on,nav a:hover{background:#1f2540;color:#fff}
+nav .quota{margin-top:30px;padding:12px;border-radius:10px;background:#181d33;font-size:12px}
+.bar{height:6px;border-radius:9px;background:#2a3050;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;background:#8ea2ff}
+main{padding:28px 36px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:flex;gap:12px;align-items:center}
+input,select{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.btn{background:var(--acc);color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:600;white-space:nowrap;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.label{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{border:2px solid var(--line);border-radius:12px;padding:14px}
+.mode.on{border-color:var(--acc);background:var(--acc2)}
+.mode b{display:block;font-size:15px;margin-bottom:3px}.mode span{color:var(--mute);font-size:12.5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.layouts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lay{border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px}
+.lay.on{border-color:var(--acc)}
+.phone{width:46px;height:80px;margin:0 auto 6px;border-radius:6px;background:#dfe3ee;position:relative;overflow:hidden}
+.phone .t{position:absolute;left:0;right:0;top:0;height:40%;background:#9aa8d6}.phone .b{position:absolute;left:0;right:0;bottom:0;height:60%;background:#5c6a9e}
+.phone .f{position:absolute;inset:18% 0;background:#7b88b8}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{width:36px;height:20px;border-radius:99px;background:#d4d8e3;position:relative}.sw.on{background:var(--acc)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.on::after{left:18px}
+.src{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border-radius:10px;background:var(--bg)}
+.thumb{width:120px;height:68px;border-radius:8px;background:linear-gradient(135deg,#334,#668);flex:none}
+.range{position:relative;height:34px;margin-top:6px}
+.range .tr{position:absolute;top:15px;left:0;right:0;height:5px;border-radius:9px;background:var(--line)}
+.range .sel{position:absolute;top:15px;left:12%;width:28%;height:5px;background:var(--acc);border-radius:9px}
+.range .heat{position:absolute;bottom:0;left:0;right:0;height:12px;display:flex;align-items:flex-end;gap:1px}
+.range .heat i{flex:1;background:#c7cff5;border-radius:1px}
+/* jobs */
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mute);font-weight:600}
+.pill{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.p-run{background:#fff7e6;color:#b45309}.p-ok{background:#e8f7ee;color:var(--ok)}.p-q{background:#eef0f5;color:var(--mute)}
+.steps{display:flex;gap:4px;margin-top:6px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.d{background:var(--ok)}.steps i.r{background:var(--warn)}
+/* results */
+.clip{display:grid;grid-template-columns:150px 1fr 190px;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.vid{width:150px;height:266px;border-radius:12px;background:#111;position:relative;overflow:hidden}
+.vid .cam{height:42%;background:linear-gradient(135deg,#5a4a6a,#a07a90)}.vid .game{height:58%;background:linear-gradient(135deg,#1f4f3a,#3d8f6a)}
+.vid .cap{position:absolute;left:8px;right:8px;top:47%;text-align:center;color:#fff;font-weight:900;font-size:13px;text-shadow:0 2px 0 #000,0 0 4px #000}
+.vid .cap em{color:#ffe14d;font-style:normal}
+.vid .hook{position:absolute;left:10px;right:10px;top:8px;background:#fff;color:#000;font-weight:800;font-size:10.5px;border-radius:6px;padding:4px;text-align:center}
+.score{font-size:30px;font-weight:800;color:var(--acc)}.score small{font-size:13px;color:var(--mute);font-weight:500}
+.ch{font-size:12px;color:var(--mute)}.ttl{font-size:16px;font-weight:700;margin:2px 0 8px}
+.why{background:var(--acc2);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+.tx{font-size:12.5px;color:var(--mute);max-height:62px;overflow:hidden}
+.side .btn{width:100%;margin-bottom:8px}
+.sig{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sig span{font-size:11.5px;background:#f1f3f8;border-radius:6px;padding:3px 7px}
+/* schedule */
+.acc{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.cal{display:grid;grid-template-columns:60px repeat(7,1fr);font-size:12px}
+.cal div{border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-height:42px;padding:4px}
+.cal .h{font-weight:700;background:#fafbfd;min-height:auto;padding:8px 4px}
+.ev{border-radius:6px;padding:3px 6px;color:#fff;font-size:11px;margin-bottom:3px}
+.screen{display:none}.screen:target{display:block}
+#s1:not(:target){display:none}
+body:not(:has(.screen:target)) #s1{display:block}
+.legend{position:fixed;right:14px;bottom:14px;background:#0f1324;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px}
+.legend a{color:#8ea2ff;margin:0 4px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="logo">Clip<b>Forge</b></div>
+  <a href="#s1" class="on">＋ Tạo clip</a>
+  <a href="#s2">⏳ Hàng đợi</a>
+  <a href="#s3">🎬 Thư viện clip</a>
+  <a href="#s4">📅 Lịch đăng</a>
+  <a href="#s5">🔗 Tài khoản</a>
+  <div class="quota">GPU RTX 3050 · đang render 1/1<div class="bar"><i style="width:62%"></i></div><div style="margin-top:8px">Đã đăng tuần này: 23 clip</div></div>
+</nav>
+
+<main>
+<!-- 1. TẠO CLIP -->
+<section class="screen" id="s1">
+  <h1>Tạo clip từ video dài</h1>
+  <p class="sub">Dán link YouTube / Twitch / Kick hoặc tải file lên. AI tìm khoảnh khắc hay, cắt dọc 9:16, gắn phụ đề.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="row"><input value="https://www.youtube.com/watch?v=Ay8lynMZ4mE"><button class="btn">Lấy thông tin</button></div>
+      <div class="src"><div class="thumb"></div><div><b>IShowSpeed plays GTA 6 for the first time</b><div class="ch">IShowSpeed · 3:12:40 · 4,1 Tr lượt xem · có heatmap “xem lại nhiều”</div></div></div>
+      <div class="label">Loại video</div>
+      <div class="modes">
+        <div class="mode"><b>🎙 Podcast</b><span>Cắt theo ý trọn câu, câu chốt, tranh cãi</span></div>
+        <div class="mode on"><b>🎮 Gaming</b><span>Streamer hét, cười, cay cú, pha clutch, chat bùng nổ</span></div>
+        <div class="mode"><b>⚽ Thể thao</b><span>Bàn thắng, pha bóng lớn, khán giả gào</span></div>
+      </div>
+      <div class="label">Đoạn xử lý (tối đa 60 phút / lần) — vạch mờ = độ “hot”</div>
+      <div class="range"><div class="heat">
+        <i style="height:30%"></i><i style="height:40%"></i><i style="height:90%"></i><i style="height:50%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:45%"></i><i style="height:30%"></i><i style="height:60%"></i><i style="height:25%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:30%"></i><i style="height:20%"></i><i style="height:35%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:25%"></i><i style="height:40%"></i>
+      </div><div class="tr"></div><div class="sel"></div></div>
+      <div class="row ch" style="justify-content:space-between"><span>00:23:00</span><span>01:15:00</span></div>
+      <div class="label">Độ dài clip</div>
+      <div class="chips"><span class="chip">&lt;30s</span><span class="chip on">30–60s</span><span class="chip">60–90s</span><span class="chip">90s–3p</span></div>
+      <div class="label">Số clip tối đa</div>
+      <div class="chips"><span class="chip">3</span><span class="chip">5</span><span class="chip on">8</span><span class="chip">12</span></div>
+      <div style="margin-top:22px" class="row"><button class="btn" style="flex:1">⚡ Tạo clip</button></div>
+    </div>
+    <div class="card">
+      <div class="label" style="margin-top:0">Bố cục khung dọc</div>
+      <div class="layouts">
+        <div class="lay"><div class="phone"><div class="f" style="inset:0"></div></div>Tự động</div>
+        <div class="lay on"><div class="phone"><div class="t"></div><div class="b"></div></div>Facecam + game</div>
+        <div class="lay"><div class="phone"><div class="t" style="height:50%"></div><div class="b" style="height:50%;background:#8d99c4"></div></div>2 người nói</div>
+        <div class="lay"><div class="phone"><div class="f"></div></div>Giữ khung + nền mờ</div>
+      </div>
+      <div class="label">Ngôn ngữ</div>
+      <div class="row"><select><option>Giọng: English</option></select><select><option>Phụ đề: Tiếng Việt</option></select></div>
+      <div class="label">Trang trí</div>
+      <div class="toggle">Phụ đề nhảy từng chữ<span class="sw on"></span></div>
+      <div class="toggle">Hook tiêu đề 3 giây đầu<span class="sw on"></span></div>
+      <div class="toggle">Gameplay ghép dưới (podcast)<span class="sw"></span></div>
+      <div class="toggle">Nhạc nền nhẹ<span class="sw"></span></div>
+      <div class="toggle">Ghi nguồn trong caption<span class="sw on"></span></div>
+      <div class="label">Sau khi xong</div>
+      <div class="chips"><span class="chip on">Chờ tôi duyệt</span><span class="chip">Tự lên lịch đăng</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HÀNG ĐỢI -->
+<section class="screen" id="s2">
+  <h1>Hàng đợi</h1><p class="sub">Render lần lượt từng job để máy không quá tải.</p>
+  <div class="card">
+  <table>
+    <tr><th>Video</th><th>Loại</th><th>Tiến độ</th><th>Clip</th><th></th></tr>
+    <tr><td><b>IShowSpeed plays GTA 6</b><div class="ch">00:23:00 → 01:15:00</div></td><td>🎮 Gaming</td>
+      <td style="width:38%"><span class="pill p-run">62% · Đang chọn khoảnh khắc</span><div class="steps"><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i></div><div class="ch" style="margin-top:4px">Tải video ✓ · Nghe & viết transcript ✓ · Chọn khoảnh khắc · Dựng clip · Xong</div></td><td>—</td><td><button class="btn ghost">Huỷ</button></td></tr>
+    <tr><td><b>Joe Rogan #2231 — Elon Musk</b><div class="ch">00:00:00 → 00:58:00</div></td><td>🎙 Podcast</td><td><span class="pill p-q">Đang chờ</span></td><td>—</td><td></td></tr>
+    <tr><td><b>Real Madrid vs Barca — Highlights</b><div class="ch">toàn bộ 12:30</div></td><td>⚽ Thể thao</td><td><span class="pill p-ok">Xong · 4 phút 12 giây</span></td><td>6 clip</td><td><button class="btn ghost">Xem</button></td></tr>
+  </table></div>
+</section>
+
+<!-- 3. THƯ VIỆN CLIP -->
+<section class="screen" id="s3">
+  <div class="row" style="justify-content:space-between"><div><h1>IShowSpeed plays GTA 6</h1><p class="sub">8 clip · xếp theo điểm viral</p></div><div class="row" style="width:auto"><button class="btn ghost">Tải tất cả</button><button class="btn">Lên lịch 3 clip đã chọn</button></div></div>
+  <div class="card" style="padding-top:4px">
+    <div class="clip">
+      <div class="vid"><div class="hook">HE DIDN'T EXPECT THIS 💀</div><div class="cam"></div><div class="game"></div><div class="cap">NO WAY BRO <em>LOOK</em> AT THIS</div></div>
+      <div>
+        <div class="ch">Chương 2 · 00:41:12 → 00:41:58 · 46s</div>
+        <div class="ttl">#1 Cảnh sát đuổi tới tận nóc nhà</div>
+        <div class="score">91<small>/100</small></div>
+        <div class="why"><b>Vì sao chọn:</b> tiếng hét to nhất đoạn (+18 dB), chat tăng 6× trong 10 giây, mở đầu bằng câu hỏi gây tò mò, kết thúc đúng lúc bị bắt.</div>
+        <div class="tx">“Bro bro bro they're on the roof, NO WAY, how did they get up here?? Chat look at this, I'm jumping, I'm jumping—” …</div>
+        <div class="sig"><span>🔊 âm lượng 95</span><span>💬 chat 88</span><span>🔥 xem lại 90</span><span>🧠 AI đánh giá 92</span></div>
+      </div>
+      <div class="side"><button class="btn">✓ Chọn đăng</button><button class="btn ghost">✏️ Sửa hook / phụ đề</button><button class="btn ghost">↔ Chỉnh điểm đầu/cuối</button><button class="btn ghost">⬇ Tải MP4</button></div>
+    </div>
+    <div class="clip">
+      <div class="vid"><div class="hook">SPEED FOUND THE SECRET CAR</div><div class="cam"></div><div class="game"></div><div class="cap">WAIT <em>WHAT</em> IS THAT</div></div>
+      <div>
+        <div class="ch">Chương 3 · 00:58:03 → 00:58:36 · 33s</div>
+        <div class="ttl">#2 Chiếc xe bí mật dưới gầm cầu</div>
+        <div class="score">84<small>/100</small></div>
+        <div class="why"><b>Vì sao chọn:</b> phát hiện bất ngờ, có “payoff” rõ trong 30s, câu thoại dễ hiểu khi xem không tiếng.</div>
+        <div class="tx">“Wait wait wait, what is that under the bridge? Is that— YO it's the Infernus!” …</div>
+        <div class="sig"><span>🔊 72</span><span>💬 81</span><span>🔥 88</span><span>🧠 86</span></div>
+      </div>
+      <div class="side"><button class="btn">✓ Chọn đăng</button><button class="btn ghost">✏️ Sửa hook / phụ đề</button><button class="btn ghost">↔ Chỉnh điểm đầu/cuối</button><button class="btn ghost">⬇ Tải MP4</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. LỊCH ĐĂNG -->
+<section class="screen" id="s4">
+  <h1>Lịch đăng</h1><p class="sub">Tự đăng lên TikTok và YouTube Shorts theo giờ đã đặt.</p>
+  <div class="grid2" style="grid-template-columns:320px 1fr">
+    <div class="card">
+      <div class="label" style="margin-top:0">Đăng 3 clip đã chọn</div>
+      <div class="acc"><div class="ico" style="background:var(--tt)">♪</div><div style="flex:1"><b>@gta6.clips.vn</b><div class="ch">TikTok</div></div><span class="sw on"></span></div>
+      <div class="acc"><div class="ico" style="background:var(--yt)">▶</div><div style="flex:1"><b>GTA6 Clips VN</b><div class="ch">YouTube Shorts</div></div><span class="sw on"></span></div>
+      <div class="label">Giãn cách</div>
+      <div class="chips"><span class="chip">Đăng ngay</span><span class="chip on">Mỗi 2 giờ</span><span class="chip">Giờ vàng</span></div>
+      <div class="label">Caption (AI viết, sửa được)</div>
+      <input value="Speed bị cảnh sát đuổi lên tận nóc nhà 💀 #gta6 #ishowspeed">
+      <div class="toggle">Ghi nguồn: “Nguồn: IShowSpeed”<span class="sw on"></span></div>
+      <button class="btn" style="width:100%;margin-top:14px">Lên lịch</button>
+    </div>
+    <div class="card">
+      <div class="cal">
+        <div class="h"></div><div class="h">T2 14</div><div class="h">T3 15</div><div class="h">T4 16</div><div class="h">T5 17</div><div class="h">T6 18</div><div class="h">T7 19</div><div class="h">CN 20</div>
+        <div class="ch">18:00</div><div><div class="ev" style="background:var(--tt)">♪ Clip #1</div><div class="ev" style="background:var(--yt)">▶ Clip #1</div></div><div></div><div><div class="ev" style="background:var(--tt)">♪ Barca #2</div></div><div></div><div></div><div></div><div></div>
+        <div class="ch">20:00</div><div><div class="ev" style="background:var(--tt)">♪ Clip #2</div><div class="ev" style="background:var(--yt)">▶ Clip #2</div></div><div><div class="ev" style="background:var(--yt)">▶ Rogan #1</div></div><div></div><div></div><div></div><div></div><div></div>
+        <div class="ch">22:00</div><div><div class="ev" style="background:var(--tt)">♪ Clip #3</div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+      </div>
+      <div class="label">Đã đăng gần đây</div>
+      <table><tr><td>♪ Barca #1</td><td><span class="pill p-ok">Đã đăng</span></td><td>12.400 view</td><td class="ch">13/12 20:00</td></tr>
+      <tr><td>▶ Barca #1</td><td><span class="pill p-ok">Đã đăng</span></td><td>3.180 view</td><td class="ch">13/12 20:00</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TÀI KHOẢN -->
+<section class="screen" id="s5">
+  <h1>Tài khoản đăng</h1><p class="sub">Kết nối kênh để tự đăng.</p>
+  <div class="card" style="max-width:640px">
+    <div class="acc"><div class="ico" style="background:var(--tt)">♪</div><div style="flex:1"><b>@gta6.clips.vn</b><div class="ch">TikTok · đã đăng nhập</div></div><button class="btn ghost">Ngắt</button></div>
+    <div class="acc"><div class="ico" style="background:var(--yt)">▶</div><div style="flex:1"><b>GTA6 Clips VN</b><div class="ch">YouTube · OAuth Google</div></div><button class="btn ghost">Ngắt</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn">+ TikTok</button><button class="btn">+ YouTube</button></div>
+  </div>
+</section>
+</main>
+</div>
+<div class="legend">Màn: <a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a></div>
+</body>
+</html>

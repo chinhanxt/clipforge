@@ -1,0 +1,29 @@
+{
+  "id": "karaoke-green",
+  "name": "Karaoke xanh lá",
+  "modes": [
+    "sports",
+    "gaming"
+  ],
+  "description": "Như karaoke vàng, chữ đang nói tô xanh lá.",
+  "use_when": "Thể thao, chiến thắng, pha bóng đẹp. Mặc định cho thể thao.",
+  "style": {
+    "font": "Be Vietnam Pro Black",
+    "size": 86,
+    "color": "#FFFFFF",
+    "highlight": "#3DFF6E",
+    "outline": 7,
+    "outline_color": "#000000",
+    "shadow": 2,
+    "box": false,
+    "uppercase": true,
+    "words": 3,
+    "mode": "karaoke",
+    "pop": true
+  },
+  "tones": [
+    "hype",
+    "story",
+    "advice"
+  ]
+}

@@ -1,0 +1,7 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+mockup/*.png
+*.log
+assets/models/modnet.onnx

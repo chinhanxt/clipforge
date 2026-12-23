@@ -1,0 +1,18 @@
+{
+  "id": "fit-black",
+  "name": "Giữ khung, nền đen",
+  "engine": "fit",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Hình gốc nguyên khung trên nền đen, kiểu điện ảnh.",
+  "use_when": "Cảnh có chữ/scoreboard ở rìa cần giữ nguyên, hoặc không khí nghiêm túc, kịch tính.",
+  "params": {
+    "crop": 1.0,
+    "bg": "black"
+  },
+  "fallback": null,
+  "tones": []
+}

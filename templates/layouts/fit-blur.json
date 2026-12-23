@@ -1,0 +1,23 @@
+{
+  "id": "fit-blur",
+  "name": "Giữ khung, nền mờ",
+  "engine": "fit",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Trọn khung hình gốc ở giữa, trên/dưới là bản phóng mờ. Không cắt mép, giữ nguyên chữ và HUD sát mép.",
+  "use_when": "Cần thấy toàn cảnh: trận đấu, gameplay không có webcam, cảnh nhiều người. Mặc định cho thể thao.",
+  "params": {
+    "crop": 1.0,
+    "bg": "blur"
+  },
+  "fallback": null,
+  "tones": [
+    "story",
+    "advice",
+    "drama",
+    "funny"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "talk",
+  "name": "Trò chuyện",
+  "what": "Podcast: the sentence is the design. Soft captions, serif italics on key words, a clean name plate.",
+  "for": [
+    "podcast",
+    "interview",
+    "advice",
+    "business"
+  ],
+  "tones": [
+    "advice",
+    "story"
+  ],
+  "tokens": {
+    "display": "Bricolage",
+    "dw": "750",
+    "track": "-.025em",
+    "accent": "#FF7A4D",
+    "accent-ink": "#1B0B05",
+    "accent2": "#2B2A33",
+    "serif": "Playfair",
+    "paper": "#FFFFFF",
+    "paper-ink": "#191820",
+    "radius": "22px",
+    "text": "Bricolage",
+    "tw": "600",
+    "enter": "rise"
+  },
+  "hook": {
+    "block": "hook-talk",
+    "secs": 3.2
+  },
+  "captions": {
+    "block": "cap-soft",
+    "words": 6
+  },
+  "frame": "frame-dark",
+  "transition": null,
+  "graphics": [
+    "name",
+    "quote",
+    "stat",
+    "list",
+    "note",
+    "versus",
+    "checks",
+    "timeline"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.04:saturation=1.02:brightness=0.005",
+    "css": "contrast(1.04) saturate(1.02) brightness(1.01)"
+  },
+  "sfx": {
+    "hook": null,
+    "cut": null,
+    "gain": -18
+  }
+}

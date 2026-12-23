@@ -1,0 +1,26 @@
+{
+  "id": "yellow-box",
+  "name": "Hộp vàng",
+  "modes": [
+    "gaming",
+    "sports",
+    "podcast"
+  ],
+  "description": "Chữ đen trên hộp vàng ở trên cùng.",
+  "use_when": "Hype, hài, thông tin bất ngờ muốn gây chú ý mạnh.",
+  "style": {
+    "font": "Be Vietnam Pro Black",
+    "size": 66,
+    "color": "#111111",
+    "bg": "#FFE100",
+    "outline": 20,
+    "position": "top",
+    "seconds": 3.0,
+    "uppercase": true,
+    "anim": "pop"
+  },
+  "tones": [
+    "funny",
+    "advice"
+  ]
+}

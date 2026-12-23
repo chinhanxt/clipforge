@@ -1,0 +1,2 @@
+{"id":"stat","kind":"graphic","name":"Con số lớn","what":"One number counts up next to a short label.","when":"The speaker says a specific number: price, percent, score, time, count.","secs":[2,4],"zone":"card","sfx":"tick",
+"props":{"value":{"type":"text","max":10,"need":true,"number":true,"hint":"as said: 9%, $44K, 3.2M"},"label":{"type":"text","max":40,"need":true},"icon":{"type":"icon"}},"demo":{"value":"$44,000","label":"spent on one car","icon":"coins"}}

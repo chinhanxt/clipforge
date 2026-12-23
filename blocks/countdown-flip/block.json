@@ -1,0 +1,1 @@
+{"id": "countdown-flip", "kind": "effect", "group": "behind", "name": "Đồng hồ lật", "what": "A 3, 2, 1 flip clock above the head.", "when": "Before a reveal, a drop or a start.", "secs": [2.4, 3.4], "layers": ["back"], "sfx": "tick", "props": {"from": {"type": "number", "min": 2, "max": 9}}, "demo": {"from": 3}, "person": true}

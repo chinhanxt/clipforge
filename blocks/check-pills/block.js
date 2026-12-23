@@ -1,0 +1,11 @@
+export default ({html, css, ease, prog, lerp, pic}) => ({
+  css: css`.r{position:absolute;inset:0;background:#fff linear-gradient(#e6eaf2 2px,transparent 2px) 0 0/54px 54px;background-image:linear-gradient(#e6eaf2 2px,transparent 2px),linear-gradient(90deg,#e6eaf2 2px,transparent 2px);background-size:54px 54px;animation:fade .25s backwards}
+    .b{position:absolute;top:max(190px,calc(var(--ht) - 260px));width:440px;padding:20px;background:#fff;border-radius:18px;box-shadow:0 20px 50px #0003;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;animation:drop .5s var(--out) backwards}.b i{display:block;height:150px;border-radius:8px;background-size:cover;background-position:center}
+    .k{position:absolute;padding:16px 34px 20px;border-radius:50px;font:700 46px/1 Inter;background:#e9edf5;color:#5b6475;box-shadow:0 12px 26px #0004;animation:pin .35s calc(.2s + var(--i)*.1s) var(--back) backwards}
+    .k.on{background:#1677FF;color:#fff}@keyframes pin{from{opacity:0;transform:scale(.5)}}
+    .m{position:absolute;width:74px;left:0;top:0;filter:drop-shadow(0 5px 8px #0006)}`,
+  html: (p, c) => c.spec.part === 'back' ? html`<div class="fill bye"><div class="r"></div>${[0, 1].map(q => html`<div class="b" style="${q ? 'right:30px;rotate:5deg' : 'left:30px;rotate:-5deg'}">${[...Array(6)].map((_, i) => html`<i style="${pic(c, i + q * 6)}"></i>`)}</div>`)}</div>`
+    : html`<div class="fill bye">${p.items.map((x, i) => html`<div class="k" style="--i:${i};left:${[90, 610, 160, 640, 380][i]}px;top:${[1150, 1090, 1330, 1280, 1420][i]}px">${x}</div>`)}<svg class="m" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1 4 7-3 1.5-4-7-5 5z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg></div>`,
+  ready: root => ({m: root.querySelector('.m'), k: [...root.querySelectorAll('.k')].map(e => ({e, x: e.offsetLeft + e.offsetWidth * .7, y: e.offsetTop + e.offsetHeight * .6}))}),
+  seek(root, t, p, {mem: {m, k}, dur}) { if (!m) return; const s = Math.min(.55, (dur - 1) / k.length); let x = 900, y = 1750; k.forEach((q, i) => { const f = ease.inout(prog(t, .5 + i * s, s * .7)); x = lerp(x, q.x, f); y = lerp(y, q.y, f); q.e.classList.toggle('on', t >= .5 + i * s + s * .72); }); m.style.transform = `translate(${x}px,${y}px)`; },
+});

@@ -1,0 +1,1 @@
+{"id": "fan-build", "kind": "effect", "group": "reels", "name": "Xoè quạt ảnh", "what": "Pictures deal into a fan behind the head, one card at a time.", "when": "A series, a collection, a month of work.", "secs": [1.8, 4], "layers": ["back"], "sfx": "tick", "props": {"count": {"type": "number", "min": 5, "max": 13}}, "demo": {"count": 9}, "person": true}

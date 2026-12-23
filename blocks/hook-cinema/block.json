@@ -1,0 +1,1 @@
+{"id":"hook-cinema","kind":"hook","name":"Tựa phim","what":"Centred film title: fine rules open, wide-spaced letters settle, key words in italic amber.","when":"Trailers, landscapes, emotional or epic scenes.","secs":3.6,"props":{"text":{"type":"rich","max":60,"need":true},"tag":{"type":"text","max":26}},"demo":{"text":"One city *that never forgives*","tag":"Chapter one"}}

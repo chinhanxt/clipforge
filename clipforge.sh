@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The command line: ./clipforge.sh make <link>, ./clipforge.sh doctor, ...
+cd "$(dirname "$(readlink -f "$0")")" && exec .venv/bin/python -m clipforge "$@"

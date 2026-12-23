@@ -1,0 +1,1 @@
+{"id": "comment-box", "kind": "effect", "group": "cards", "name": "Ô bình luận", "what": "A comment bar types a word and posts it with a like.", "when": "The call to comment a keyword.", "secs": [2.2, 4], "layers": ["front"], "sfx": "type", "props": {"text": {"type": "text", "max": 24, "need": true}}, "demo": {"text": "EFFECTS"}}

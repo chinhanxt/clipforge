@@ -1,0 +1,6 @@
+export default ({html, css, icon, ease, prog}) => ({
+  css: css`.s{position:absolute;left:70px;right:70px;bottom:470px;display:flex;flex-direction:column;gap:18px}.m{display:flex;gap:24px;align-items:center;padding:24px 30px;border-radius:40px;background:#fffdf8f2;color:#15171c;box-shadow:0 18px 44px #0007,0 0 60px #fff3}.k{width:86px;height:86px;border-radius:22px;background:linear-gradient(#5BF675,#0CBD2A);display:grid;place-items:center;color:#fff;flex:none;font-size:50px}.m b{display:block;font:700 34px/1.2 Inter}.m span{font:500 38px/1.2 Inter}`,
+  html: p => html`<div class="fill bye"><div class="s" data-box>${p.items.map(x => html`<div class="m"><div class="k">${icon('message-circle')}</div><div><b>${p.title || 'Messages'}</b><span>${x}</span></div></div>`)}</div></div>`,
+  ready: root => { const m = [...root.querySelectorAll('.m')]; return {m, h: m[0].offsetHeight + 18}; }, busy: p => [[0, p.items.length * .5 + .5]],
+  seek(root, t, p, {mem: {m, h}}) { const n = m.length; let up = 0; m.forEach((_, i) => up += ease.out(prog(t, i * .5, .4))); m.forEach((e, i) => { const k = ease.back(prog(t, i * .5, .4)); e.style.transform = `translateY(${(n - up) * h}px) scale(${.6 + .4 * k})`; e.style.opacity = prog(t, i * .5, .12); }); },
+});

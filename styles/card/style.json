@@ -1,0 +1,72 @@
+{
+  "id": "card",
+  "name": "Thẻ viral",
+  "what": "The proven clip look: white story card on top, picture in the middle, bold outlined captions.",
+  "for": [
+    "gaming",
+    "stream",
+    "comedy",
+    "story",
+    "any"
+  ],
+  "tones": [
+    "funny",
+    "shock",
+    "story",
+    "drama"
+  ],
+  "tokens": {
+    "display": "Inter",
+    "dw": "850",
+    "track": "-.03em",
+    "accent": "#E5261F",
+    "accent-ink": "#FFFFFF",
+    "accent2": "#FFC400",
+    "paper": "#FFFFFF",
+    "paper-ink": "#101218",
+    "radius": "30px",
+    "text": "Inter",
+    "tw": "700",
+    "dlh": "1.08"
+  },
+  "hook": {
+    "block": "hook-card",
+    "secs": 3.4,
+    "keep": true
+  },
+  "captions": {
+    "block": "cap-karaoke",
+    "words": 4,
+    "tokens": {
+      "display": "'Be Vietnam Pro'",
+      "dw": "900",
+      "case": "uppercase",
+      "track": "-.01em",
+      "accent": "#FFE234"
+    }
+  },
+  "frame": "frame-dark",
+  "transition": "tr-flash",
+  "graphics": [
+    "stat",
+    "versus",
+    "quote",
+    "chat",
+    "stamp",
+    "pop",
+    "note",
+    "clock",
+    "pointer",
+    "poll",
+    "checks"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.05:saturation=1.1:brightness=0.0",
+    "css": "contrast(1.05) saturate(1.1) brightness(1)"
+  },
+  "sfx": {
+    "hook": "pop",
+    "cut": null,
+    "gain": -15
+  }
+}

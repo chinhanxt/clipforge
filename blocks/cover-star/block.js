@@ -1,0 +1,6 @@
+export default ({html, css}) => ({
+  css: css`.t{font:900 min(calc(360px*var(--fit)),calc(var(--sky)*.9))/1 Playfair;letter-spacing:-.05em;color:var(--c);animation:fade .4s backwards}
+    .i{position:absolute;left:0;right:0;top:112px;text-align:center;font:600 30px Inter;letter-spacing:.2em;text-transform:uppercase}.l{position:absolute;left:64px;bottom:480px;width:480px;display:flex;flex-direction:column;gap:22px;font:700 48px/1.08 Inter;letter-spacing:-.03em;text-shadow:0 4px 20px #000b}.l div{animation:left .5s calc(.3s + var(--i)*.14s) var(--out) backwards}.l div:first-child{font:italic 700 74px/1 Playfair;color:var(--c)}
+    .b{position:absolute;right:64px;bottom:480px;width:170px;height:110px;background:#fff repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 9px,#111 9px 12px,transparent 12px 20px) 14px 12px/142px 70px no-repeat}`,
+  html: (p, c) => c.spec.part === 'back' ? html`<div class="fill bye" style="--c:${p.color || '#FF2F2F'}"><div class="t sky"><div data-fit=".25,1" data-nowrap data-box>${p.text.toUpperCase()}</div></div></div>` : html`<div class="fill bye" style="--c:${p.color || '#FFD84A'}">${p.issue && html`<div class="i">${p.issue}</div>`}<div class="l">${p.items.map((x, i) => html`<div style="--i:${i}">${x}</div>`)}</div><div class="b"></div></div>`,
+});

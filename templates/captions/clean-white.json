@@ -1,0 +1,26 @@
+{
+  "id": "clean-white",
+  "name": "Trắng gọn",
+  "modes": [
+    "podcast"
+  ],
+  "description": "Chữ thường, 5 chữ một dòng, không tô màu, bóng mềm.",
+  "use_when": "Podcast nghiêm túc, chia sẻ kiến thức, lời khuyên. Mặc định cho podcast.",
+  "style": {
+    "font": "Be Vietnam Pro ExtraBold",
+    "size": 70,
+    "color": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": 4,
+    "outline_color": "#000000",
+    "shadow": 3,
+    "box": false,
+    "uppercase": false,
+    "words": 5,
+    "mode": "phrase",
+    "pop": false
+  },
+  "tones": [
+    "advice"
+  ]
+}

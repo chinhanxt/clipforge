@@ -1,0 +1,25 @@
+{
+  "id": "outline-top",
+  "name": "Chữ viền lớn",
+  "modes": [
+    "gaming",
+    "sports",
+    "podcast"
+  ],
+  "description": "Không hộp, chữ trắng viền đen cỡ lớn ở trên cùng.",
+  "use_when": "Cảnh nhiều màu sắc mà hộp sẽ che mất hình; thể thao, gameplay.",
+  "style": {
+    "font": "Anton",
+    "size": 92,
+    "color": "#FFFFFF",
+    "bg": null,
+    "outline": 8,
+    "position": "top",
+    "seconds": 3.0,
+    "uppercase": true,
+    "anim": "fade"
+  },
+  "tones": [
+    "hype"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "karaoke-yellow",
+  "name": "Karaoke vàng",
+  "modes": [
+    "gaming",
+    "sports",
+    "podcast"
+  ],
+  "description": "3 chữ một nhịp, in hoa, chữ đang nói tô vàng.",
+  "use_when": "Năng lượng cao: phản ứng, hài, hype. Mặc định cho gaming.",
+  "style": {
+    "font": "Be Vietnam Pro Black",
+    "size": 86,
+    "color": "#FFFFFF",
+    "highlight": "#FFE100",
+    "outline": 7,
+    "outline_color": "#000000",
+    "shadow": 2,
+    "box": false,
+    "uppercase": true,
+    "words": 3,
+    "mode": "karaoke",
+    "pop": true
+  },
+  "tones": [
+    "hype",
+    "story",
+    "advice"
+  ]
+}

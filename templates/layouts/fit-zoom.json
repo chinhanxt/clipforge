@@ -1,0 +1,17 @@
+{
+  "id": "fit-zoom",
+  "name": "Zoom giữa, nền mờ",
+  "engine": "fit",
+  "modes": [
+    "sports",
+    "gaming"
+  ],
+  "description": "Như Giữ khung nhưng phóng vào phần giữa hình (cắt bớt hai bên), hình lớn hơn.",
+  "use_when": "Chọn tay khi chủ thể nằm giữa và hai bên không có chữ/HUD (zoom sẽ cắt mép).",
+  "params": {
+    "crop": 0.56,
+    "bg": "blur"
+  },
+  "fallback": null,
+  "tones": []
+}

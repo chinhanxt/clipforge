@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>ClipForge render</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}#c,#s{display:block}</style>
+<canvas id="c" content="drawable" layoutsubtree><div id="s" drawable></div></canvas>
+<script type="module">
+// Headless side of the export: draws the Stage into a canvas and posts raw RGBA frames to the local render server.
+import {Stage} from './stage.js';
+const c = document.getElementById('c'), s = document.getElementById('s');
+const fast = 'drawElementImage' in CanvasRenderingContext2D.prototype && 'requestPaint' in c;
+if (!fast) c.replaceWith(s);                                   // older Chrome: the exporter takes screenshots instead
+let comp, stage, x, painted;
+
+const paint = () => new Promise(done => { c.onpaint = () => { c.onpaint = null; done(); }; c.requestPaint(); });
+
+async function boot(url) {
+  comp = await (await fetch(url)).json();
+  c.width = comp.w; c.height = comp.h; c.style.cssText = `width:${comp.w}px;height:${comp.h}px`;
+  stage = await new Stage(s).load(comp);
+  await document.fonts.ready;
+  if (fast) { x = c.getContext('2d', {willReadFrequently: true}); await paint(); }
+  return {fast, plan: stage.plan(), fonts: [...document.fonts].filter(f => f.status !== 'loaded').map(f => f.family)};
+}
+// Draw frames [[n, rects], ...] and post the changed pixels, rect after rect, as one RGBA body.
+async function shoot(jobs, to) {
+  for (const [n, rects] of jobs) {
+    stage.seek(n / comp.fps);
+    await paint();
+    x.save();
+    x.beginPath();
+    rects.forEach(r => x.rect(...r));
+    x.clip();
+    x.clearRect(0, 0, comp.w, comp.h);
+    x.drawElementImage(s, 0, 0);
+    x.restore();
+    const r = await fetch(`${to}/${n}`, {method: 'POST', body: new Blob(rects.map(r => x.getImageData(...r).data))});
+    if (!r.ok) return n;                                        // exporter stopped
+  }
+  return jobs.length;
+}
+const at = t => (stage.seek(t), stage.boxes());
+async function png(t) {
+  stage.seek(t); await paint(); x.clearRect(0, 0, comp.w, comp.h); x.drawElementImage(s, 0, 0);
+  return c.toDataURL('image/png').split(',')[1];
+}
+window.cf = {boot, shoot, at, png, fast};
+</script>

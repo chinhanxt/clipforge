@@ -1,0 +1,66 @@
+{
+  "id": "signal",
+  "name": "Tin nóng",
+  "what": "Newsroom: navy boards, red label, condensed headline, strip captions.",
+  "for": [
+    "news",
+    "gaming",
+    "tech",
+    "politics"
+  ],
+  "tones": [
+    "shock",
+    "drama",
+    "advice"
+  ],
+  "tokens": {
+    "display": "Saira",
+    "dw": "800",
+    "dx": "75%",
+    "case": "uppercase",
+    "track": "-.005em",
+    "accent": "#E11D2E",
+    "accent-ink": "#FFFFFF",
+    "accent2": "#1D4ED8",
+    "paper": "#FFFFFF",
+    "paper-ink": "#0B1B3A",
+    "panel": "#0B1B3AF2",
+    "hi": "#FFD84D",
+    "radius": "6px",
+    "text": "Saira",
+    "tw": "650",
+    "enter": "wipe",
+    "accent-text": "#E11D2E"
+  },
+  "hook": {
+    "block": "hook-news",
+    "secs": 3.6
+  },
+  "captions": {
+    "block": "cap-strip",
+    "words": 5
+  },
+  "frame": "frame-news",
+  "transition": "tr-blinds",
+  "graphics": [
+    "stat",
+    "bars",
+    "timeline",
+    "note",
+    "name",
+    "list",
+    "quote",
+    "versus",
+    "checks",
+    "pointer"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.05:saturation=1.04:brightness=0.0",
+    "css": "contrast(1.05) saturate(1.04) brightness(1)"
+  },
+  "sfx": {
+    "hook": "stinger",
+    "cut": "whoosh",
+    "gain": -15
+  }
+}

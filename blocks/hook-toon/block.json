@@ -1,0 +1,1 @@
+{"id":"hook-toon","kind":"hook","name":"Nổ truyện tranh","what":"Comic lettering over a spiky burst; letters bounce in, each line tilted.","when":"Funny moments, fails, reactions.","secs":2.8,"props":{"text":{"type":"rich","max":48,"need":true}},"demo":{"text":"He was *not* ready for that"}}

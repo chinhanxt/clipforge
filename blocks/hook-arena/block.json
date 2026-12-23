@@ -1,0 +1,1 @@
+{"id":"hook-arena","kind":"hook","name":"Bảng tỉ số","what":"Slanted stadium plate with racing stripes; heavy italic lines dash in.","when":"Sports, races, competitions, challenges.","secs":2.8,"props":{"text":{"type":"rich","max":56,"need":true},"tag":{"type":"text","max":18}},"demo":{"text":"Six stars. *Zero* chances left","tag":"Final minute"}}

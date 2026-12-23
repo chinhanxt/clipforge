@@ -1,0 +1,28 @@
+{
+  "id": "box-dark",
+  "name": "Hộp tối",
+  "modes": [
+    "podcast",
+    "sports"
+  ],
+  "description": "Chữ trắng trên dải nền đen mờ, chữ đang nói tô vàng.",
+  "use_when": "Nền video sáng hoặc rối, cần chữ dễ đọc tuyệt đối; giáo dục, tin tức.",
+  "style": {
+    "font": "Be Vietnam Pro Bold",
+    "size": 66,
+    "color": "#FFFFFF",
+    "highlight": "#FFE100",
+    "outline": 14,
+    "outline_color": "#141414",
+    "outline_alpha": 0.0,
+    "shadow": 0,
+    "box": true,
+    "uppercase": false,
+    "words": 4,
+    "mode": "karaoke",
+    "pop": false
+  },
+  "tones": [
+    "drama"
+  ]
+}

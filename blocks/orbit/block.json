@@ -1,0 +1,1 @@
+{"id": "orbit", "kind": "effect", "group": "reels", "name": "Quay quanh đầu", "what": "Pictures circle the head: in front below, behind above.", "when": "\"All of this around me\", a body of work, many examples.", "secs": [2.4, 5], "layers": ["back", "front"], "sfx": "whoosh", "props": {"count": {"type": "number", "min": 4, "max": 9}}, "demo": {"count": 6}, "person": true}

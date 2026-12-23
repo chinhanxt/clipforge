@@ -1,0 +1,18 @@
+{
+  "id": "cam-big",
+  "name": "Facecam lớn",
+  "engine": "split",
+  "modes": [
+    "gaming"
+  ],
+  "description": "Webcam 55% trên, gameplay 45% dưới.",
+  "use_when": "Khoảnh khắc mà phản ứng của streamer là trọng tâm (hét, cười, sốc), game chỉ là bối cảnh.",
+  "params": {
+    "cam_ratio": 0.55
+  },
+  "fallback": "fit-blur",
+  "tones": [
+    "funny",
+    "shock"
+  ]
+}

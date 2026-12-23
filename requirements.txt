@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic>=2
+numpy
+opencv-python-headless
+faster-whisper>=1.1
+yt-dlp
+playwright
+google-api-python-client
+google-auth-oauthlib
+websockets
+# cutting the speaker out (effects that stand behind a person)
+torch
+onnx
+onnx2torch
+onnxruntime

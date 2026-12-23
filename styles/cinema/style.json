@@ -1,0 +1,61 @@
+{
+  "id": "cinema",
+  "name": "Điện ảnh",
+  "what": "Film title feeling: fine rules, wide-spaced letters, amber italics, slow fades. Few graphics.",
+  "for": [
+    "trailer",
+    "travel",
+    "film",
+    "emotional",
+    "gaming"
+  ],
+  "tones": [
+    "drama",
+    "story"
+  ],
+  "tokens": {
+    "display": "Newsreader",
+    "dw": "500",
+    "track": "-.01em",
+    "accent": "#F2B35E",
+    "accent-ink": "#1A1206",
+    "accent2": "#7A4A1D",
+    "serif": "Newsreader",
+    "paper": "#0C0B0AE6",
+    "paper-ink": "#F6EEE2",
+    "accent-text": "#F2B35E",
+    "line": "#F2B35E40",
+    "stroke": "2px",
+    "radius": "2px",
+    "text": "Inter",
+    "tw": "500",
+    "enter": "blur",
+    "shadow": "0 20px 60px #000a"
+  },
+  "hook": {
+    "block": "hook-cinema",
+    "secs": 3.8
+  },
+  "captions": {
+    "block": "cap-soft",
+    "words": 6
+  },
+  "frame": "frame-cinema",
+  "transition": "tr-dip",
+  "graphics": [
+    "quote",
+    "note",
+    "name",
+    "stat",
+    "timeline"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.1:saturation=0.92:brightness=-0.01,colorbalance=rm=0.05:bm=-0.05:rh=0.025:bh=-0.025",
+    "css": "contrast(1.1) saturate(0.92) brightness(0.98) sepia(0.07)"
+  },
+  "sfx": {
+    "hook": "boom",
+    "cut": null,
+    "gain": -15
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "soft-hand",
+  "name": "Viết tay nhẹ",
+  "modes": [
+    "podcast"
+  ],
+  "description": "Font viết tay Itim, chữ thường, không tô màu.",
+  "use_when": "Câu chuyện cá nhân, cảm xúc, tâm sự, chữa lành.",
+  "style": {
+    "font": "Itim",
+    "size": 82,
+    "color": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": 5,
+    "outline_color": "#000000",
+    "shadow": 2,
+    "box": false,
+    "uppercase": false,
+    "words": 4,
+    "mode": "phrase",
+    "pop": false
+  },
+  "tones": [
+    "story"
+  ]
+}

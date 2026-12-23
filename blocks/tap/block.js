@@ -1,0 +1,8 @@
+export default ({html, css, ease, prog}) => ({
+  css: css`.o{position:absolute;left:0;right:0;display:flex;justify-content:center}.under{top:min(1240px,calc(var(--hy) + var(--hw)*1.5))}.above{top:max(176px,calc(var(--ht) - 330px))}
+    .q{border-radius:34px;box-shadow:0 26px 70px #000a;color:#fff;background:#12141cEE;border:2px solid #ffffff26}.k{padding:30px 80px 34px;border-radius:26px;font:800 66px/1 Inter;background:#1677FF;color:#fff;box-shadow:0 20px 50px #0009}
+    .r{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;border-radius:50%;border:8px solid #fff}.m{position:absolute;left:58%;top:60%;width:96px;filter:drop-shadow(0 5px 8px #0008)}`,
+  html: p => html`<div class="o under bye"><div style="position:relative"><div class="k" data-box>${p.text || 'Follow'}</div><div class="r"></div><svg class="m" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1 4 7-3 1.5-4-7-5 5z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg></div></div>`,
+  ready: root => ({k: root.querySelector('.k'), r: root.querySelector('.r'), m: root.querySelector('.m')}), busy: () => [[0, 1.6]],
+  seek(root, t, p, {mem: {k, r, m}}) { const on = t >= .95, q = prog(t, .95, .4), press = prog(t, .85, .1) * (1 - prog(t, .95, .15)); k.textContent = on ? p.done || 'Following' : p.text || 'Follow'; k.style.background = on ? '#2b2e38' : ''; k.style.transform = `scale(${ease.back(prog(t, 0, .35)) * (1 - .08 * press)})`; r.style.opacity = on ? 1 - q : 0; r.style.transform = `scale(${.3 + q})`; m.style.transform = `translate(${260 * (1 - ease.out(prog(t, .3, .5)))}px,${320 * (1 - ease.out(prog(t, .3, .5)))}px) scale(${1 - .15 * press})`; },
+});

@@ -1,0 +1,27 @@
+{
+  "id": "comic",
+  "name": "Truyện tranh",
+  "modes": [
+    "gaming",
+    "podcast"
+  ],
+  "description": "Font Bangers kiểu truyện tranh, viền dày, chữ đang nói tô cam.",
+  "use_when": "Hài hước, troll, tình huống ngớ ngẩn, meme.",
+  "style": {
+    "font": "Bangers",
+    "size": 100,
+    "color": "#FFFFFF",
+    "highlight": "#FF9F1C",
+    "outline": 8,
+    "outline_color": "#000000",
+    "shadow": 4,
+    "box": false,
+    "uppercase": true,
+    "words": 3,
+    "mode": "karaoke",
+    "pop": true
+  },
+  "tones": [
+    "funny"
+  ]
+}

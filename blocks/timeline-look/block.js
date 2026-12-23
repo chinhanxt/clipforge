@@ -1,0 +1,7 @@
+export default ({html, css, rand}) => ({
+  css: css`.t{position:absolute;left:64px;top:210px;font:900 calc(150px*var(--fit))/1 Inter;letter-spacing:-.05em;color:#fff}.s{font:600 40px Inter;color:#FF6A5E;letter-spacing:0;margin-top:14px}.r{position:absolute;right:64px;top:150px;font:700 34px 'JetBrains Mono';color:#FF5247}
+    .k{position:absolute;left:50px;right:50px;bottom:440px;height:360px;border-radius:26px;background:#160606F2;border:2px solid #ff524740;padding:26px;overflow:hidden;animation:rise .5s var(--out) backwards}.w{display:flex;gap:10px;margin-bottom:14px}.w i{display:block;height:84px;border-radius:12px;background:#E8372B;transform-origin:0 50%;animation:growx .5s calc(.2s + var(--i)*.05s) var(--out) backwards}.h{position:absolute;top:0;bottom:0;width:6px;background:#fff;box-shadow:0 0 24px #fff}`,
+  html: p => { const r = rand('tl'); return html`<div class="fill bye"><div class="r num">REC 00:00:00</div><div class="t" data-fit=".4,1" data-box><div data-nowrap>${p.text}</div>${p.sub && html`<div class="s">${p.sub}</div>`}</div><div class="k">${[0, 1, 2].map(q => html`<div class="w">${[...Array(5)].map((_, i) => html`<i style="--i:${q * 3 + i};flex:${.5 + r() * 1.5};opacity:${.55 + r() * .45}"></i>`)}</div>`)}<div class="h"></div></div></div>`; },
+  ready: root => ({h: root.querySelector('.h'), r: root.querySelector('.r')}),
+  seek(root, t, p, {mem, dur}) { mem.h.style.transform = `translateX(${40 + 900 * t / dur}px)`; mem.r.textContent = `REC 00:0${Math.floor(t)}:${String(Math.floor(t % 1 * 30)).padStart(2, '0')}`; },
+});

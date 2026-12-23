@@ -1,0 +1,29 @@
+{
+  "id": "impact-red",
+  "name": "Đậm đỏ",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Font Anton cao, in hoa, chữ đang nói tô đỏ.",
+  "use_when": "Tranh cãi, drama, tuyên bố gây sốc, cảnh báo.",
+  "style": {
+    "font": "Anton",
+    "size": 104,
+    "color": "#FFFFFF",
+    "highlight": "#FF3B30",
+    "outline": 7,
+    "outline_color": "#000000",
+    "shadow": 2,
+    "box": false,
+    "uppercase": true,
+    "words": 3,
+    "mode": "karaoke",
+    "pop": true
+  },
+  "tones": [
+    "drama",
+    "shock"
+  ]
+}

@@ -1,0 +1,8 @@
+export default ({html, css, rand, ease, prog}) => ({
+  css: css`.h{position:absolute;left:var(--hx);top:var(--ht);width:480px;margin:-110px -240px;padding:28px 32px 34px;border-radius:12px;font:800 46px/1.12 Inter;letter-spacing:-.03em;box-shadow:0 20px 44px #0009;color:#121212;background:#fff}
+    .n{position:absolute;left:0;right:0;top:calc(var(--hy) + var(--hw)*1.7);display:flex;justify-content:center}.n div{display:flex;align-items:center;gap:26px;padding:20px 40px 24px;background:var(--accent);color:var(--accent-ink);border-radius:20px;rotate:-3deg;box-shadow:0 20px 50px #0009;animation:punch .4s var(--a) var(--out) backwards}.n b{font:900 104px/1 Inter;letter-spacing:-.05em}.n span{font:700 34px/1.1 Inter;max-width:8em}`,
+  html: (p, c) => c.spec.part === 'back' ? html`<div class="fill bye">${p.items.map((x, i) => html`<div class="h" style="${i % 3 === 1 ? 'background:#FFD60A' : i % 3 === 2 ? 'background:#15161b;color:#fff' : ''}">${x}</div>`)}</div>` : html`<div class="n bye" style="--a:${p.items.length * .22 + .25}s"><div data-box><b>${p.total}</b><span>${p.label}</span></div></div>`,
+  ready: root => { const r = rand('wall'); return {h: [...root.querySelectorAll('.h')].map((e, i) => ({e, x: (i % 2 ? 1 : -1) * (130 + r() * 160), y: -170 + (i / 2 | 0) * 190 + r() * 60, a: r() * 14 - 7}))}; },
+  busy: p => [[0, p.items.length * .22 + .4]],
+  seek(root, t, p, {mem}) { mem.h.forEach((q, i) => { const k = ease.out(prog(t, i * .22, .35)); q.e.style.opacity = prog(t, i * .22, .08); q.e.style.transform = `translate(${q.x}px,${q.y - 90 * (1 - k)}px) rotate(${q.a}deg) scale(${1.3 - .3 * k})`; }); },
+});

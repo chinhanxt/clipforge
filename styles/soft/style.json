@@ -1,0 +1,63 @@
+{
+  "id": "soft",
+  "name": "Kẹo bông",
+  "what": "Warm and round: pastel shapes, bubbles, gentle springs.",
+  "for": [
+    "pets",
+    "family",
+    "lifestyle",
+    "kids",
+    "story"
+  ],
+  "tones": [
+    "story",
+    "funny"
+  ],
+  "tokens": {
+    "display": "'Baloo 2'",
+    "dw": "800",
+    "track": "-.01em",
+    "accent": "#FF7FA5",
+    "accent-ink": "#FFFFFF",
+    "accent2": "#8E7BFF",
+    "paper": "#FFFFFF",
+    "paper-ink": "#4A3B66",
+    "radius": "44px",
+    "text": "'Baloo 2'",
+    "tw": "700",
+    "enter": "grow",
+    "dlh": "1",
+    "handle-ink": "#6b5a8e",
+    "handle-shadow": "none",
+    "trans": "#8E7BFF"
+  },
+  "hook": {
+    "block": "hook-soft",
+    "secs": 3
+  },
+  "captions": {
+    "block": "cap-bubble",
+    "words": 4
+  },
+  "frame": "frame-soft",
+  "transition": "tr-iris",
+  "graphics": [
+    "pop",
+    "quote",
+    "chat",
+    "list",
+    "stat",
+    "note",
+    "poll",
+    "checks"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.02:saturation=1.06:brightness=0.01",
+    "css": "contrast(1.02) saturate(1.06) brightness(1.02)"
+  },
+  "sfx": {
+    "hook": "pop",
+    "cut": "pop",
+    "gain": -16
+  }
+}

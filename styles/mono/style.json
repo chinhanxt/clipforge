@@ -1,0 +1,66 @@
+{
+  "id": "mono",
+  "name": "Hồ sơ mật",
+  "what": "Surveillance terminal: monospace typing, green phosphor, brackets, signal noise.",
+  "for": [
+    "leak",
+    "tech",
+    "investigation",
+    "gaming",
+    "conspiracy"
+  ],
+  "tones": [
+    "shock",
+    "drama",
+    "story"
+  ],
+  "tokens": {
+    "display": "'JetBrains Mono'",
+    "dw": "800",
+    "track": "-.05em",
+    "accent": "#3DFFA2",
+    "accent-ink": "#04100C",
+    "accent2": "#0E7A4C",
+    "paper": "#06120DF0",
+    "paper-ink": "#E6FFF3",
+    "accent-text": "#3DFFA2",
+    "line": "#3DFFA266",
+    "stroke": "2px",
+    "radius": "0px",
+    "text": "'JetBrains Mono'",
+    "tw": "600",
+    "enter": "open",
+    "panel": "#050b09e8",
+    "dlh": "1.1"
+  },
+  "hook": {
+    "block": "hook-mono",
+    "secs": 3.6
+  },
+  "captions": {
+    "block": "cap-type",
+    "words": 6
+  },
+  "frame": "frame-mono",
+  "transition": "tr-glitch",
+  "graphics": [
+    "note",
+    "timeline",
+    "stat",
+    "stamp",
+    "list",
+    "pointer",
+    "checks",
+    "quote",
+    "bars"
+  ],
+  "look": {
+    "ff": "eq=contrast=1.08:saturation=0.82:brightness=-0.01",
+    "css": "contrast(1.08) saturate(0.82) brightness(0.98)"
+  },
+  "sfx": {
+    "hook": "type",
+    "cut": "glitch",
+    "gain": -16
+  }
+}

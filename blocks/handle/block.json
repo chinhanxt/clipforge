@@ -1,0 +1,1 @@
+{"id":"handle","kind":"extra","name":"Tên kênh","what":"The channel's handle, small and quiet.","props":{"text":{"type":"text","max":30,"need":true}},"demo":{"text":"@yourchannel"}}

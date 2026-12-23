@@ -1,0 +1,26 @@
+{
+  "id": "red-alert",
+  "name": "Báo động đỏ",
+  "modes": [
+    "podcast",
+    "gaming",
+    "sports"
+  ],
+  "description": "Chữ trắng trên hộp đỏ, bật lên.",
+  "use_when": "Drama, tranh cãi, tin nóng, cảnh báo.",
+  "style": {
+    "font": "Anton",
+    "size": 78,
+    "color": "#FFFFFF",
+    "bg": "#E5262A",
+    "outline": 18,
+    "position": "top",
+    "seconds": 3.0,
+    "uppercase": true,
+    "anim": "pop"
+  },
+  "tones": [
+    "shock",
+    "drama"
+  ]
+}

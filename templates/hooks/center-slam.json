@@ -1,0 +1,25 @@
+{
+  "id": "center-slam",
+  "name": "Giữa màn hình",
+  "modes": [
+    "gaming",
+    "sports"
+  ],
+  "description": "Chữ cực lớn giữa màn hình trong 2 giây đầu, bật mạnh.",
+  "use_when": "Mở đầu bằng một câu sốc ngắn (2-4 chữ) trước pha phản ứng.",
+  "style": {
+    "font": "Anton",
+    "size": 130,
+    "color": "#FFFFFF",
+    "bg": null,
+    "outline": 10,
+    "position": "center",
+    "seconds": 2.0,
+    "uppercase": true,
+    "anim": "slam"
+  },
+  "tones": [
+    "hype",
+    "shock"
+  ]
+}
