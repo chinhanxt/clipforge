@@ -1,6 +1,7 @@
 import { viewBank } from "./bank.js";
 import { leaveChat, viewChat } from "./chat.js";
 import { leaveStudio, viewStudio } from "./studio.js";
+import { leaveAccounts, viewAccounts } from "./accounts.js";
 import { leaveAI, viewAI, viewAutopilot } from "./ai.js";
 import { catalog, demos, demoBox, styleCard } from "./bank.js";
 export const $ = (s, r = document) => r.querySelector(s);
@@ -263,6 +264,33 @@ export const head = (title, sub = "", tools = "") =>
 const picked = new Set(JSON.parse(sessionStorage.getItem("picked") || "[]"));
 const savePicked = () => sessionStorage.setItem("picked", JSON.stringify([...picked]));
 
+// Lists never scroll: a view measures how many items fit, asks for that many, and turns pages.
+let refit = null;
+export const onFit = (fn) => (refit = fn);
+export const rowsFit = (el, row, gap = 0) => Math.max(1, Math.floor((el.clientHeight + gap) / (row + gap)));
+// The same for a column whose page bar only appears when there is a second page: make room for it first.
+export function rowsFitBar(el, nav, count, row, gap = 0) {
+  nav.innerHTML = "";
+  const n = rowsFit(el, row, gap);
+  if (count <= n) return n;
+  nav.innerHTML = "<i></i>";
+  return rowsFit(el, row, gap);
+}
+export function gridFit(el, extra = 0, gap = 14) {               // whole 9:16 cards with `extra` px of caption
+  const css = getComputedStyle(el), H = el.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom), W = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  const rows = Math.max(1, Math.round((H + gap) / 330)), h = Math.floor((H - gap * (rows - 1)) / rows), w = Math.floor((h - extra) * 9 / 16), cols = Math.max(1, Math.floor((W + gap) / (w + gap)));
+  Object.assign(el.style, { gap: `${gap}px`, gridTemplateColumns: `repeat(${cols}, ${w}px)`, gridAutoRows: `${h}px`, justifyContent: cols > 2 ? "space-between" : "start" });
+  return rows * cols;
+}
+export const pagesOf = (total, size) => Math.max(1, Math.ceil(total / size));
+export function pager(el, page, pages, go) {
+  if (!el) return;
+  const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages);
+  const nums = near.map((n, i) => `${i && n - near[i - 1] > 1 ? "<i>…</i>" : ""}<button class="num ${n === page ? "on" : ""}" data-p="${n}">${n}</button>`).join("");
+  el.innerHTML = pages < 2 ? "" : `<button data-p="${page - 1}" ${page < 2 ? "disabled" : ""} title="Trang trước">${icon("i-arrow-left", "sm")}</button>${nums}<button data-p="${page + 1}" ${page >= pages ? "disabled" : ""} title="Trang sau">${icon("i-arrow-right", "sm")}</button>`;
+  $$("[data-p]", el).forEach((b) => (b.onclick = () => go(+b.dataset.p)));
+}
+
 let poller = null;
 export function poll(fn, ms = 3000) {
   clearInterval(poller);
@@ -387,16 +415,25 @@ async function viewNew() {
         </div>
       </section>
     </div>
-    <section class="glass mstyles"><div class="mgrid scroll">
-      <button type="button" class="scard rise ${f.style === "auto" ? "on" : ""}" data-style="auto"><div class="demo ready ai-pick">${icon("i-sparkles", "lg")}</div><span>AI chọn từng clip</span></button>
-      ${cat.styles.map((s, i) => styleCard(s, f.style === s.id, i + 1)).join("")}</div>
-      <div class="cta-bar"><div class="meta" id="summary"></div><button class="btn lime lg" id="create">${icon("i-scissors")}Tạo clip</button></div></section>
+    <section class="glass mstyles"><div class="mgrid" id="mgrid"></div>
+      <div class="cta-bar"><div class="meta" id="summary"></div><nav class="pager" id="mpages"></nav><button class="btn lime lg" id="create">${icon("i-scissors")}Tạo clip</button></div></section>
   </div>`);
-  demos(view);
+  const cards = [null, ...cat.styles];
+  let mpage = 0;
+  const styles = (go) => {
+    const el = $("#mgrid"), size = gridFit(el, 28);
+    mpage = go || mpage || 1 + Math.floor(Math.max(0, cards.findIndex((x) => x?.id === f.style)) / size);
+    mpage = Math.min(mpage, pagesOf(cards.length, size));
+    el.innerHTML = cards.slice((mpage - 1) * size, mpage * size).map((x, i) => x ? styleCard(x, f.style === x.id, i) : `<button type="button" class="scard rise ${f.style === "auto" ? "on" : ""}" data-style="auto"><div class="demo ready ai-pick">${icon("i-sparkles", "lg")}</div><span>AI chọn từng clip</span></button>`).join("");
+    $$("[data-style]").forEach((b) => (b.onclick = () => { f.style = b.dataset.style; $$("[data-style]").forEach((x) => x.classList.toggle("on", x === b)); summary(); }));
+    pager($("#mpages"), mpage, pagesOf(cards.length, size), styles);
+    demos(view);
+  };
   const summary = () => { $("#summary").innerHTML = `<b>${f.max_clips} clip</b> · ${LENGTHS[f.length]}<br>${f.style === "auto" ? "AI chọn phong cách" : esc(cat.styles.find((s) => s.id === f.style)?.name || "")}`; };
   summary();
+  styles();
+  onFit(() => styles());
   $("#reset").onclick = () => { f.info = null; fresh = true; viewNew(); };
-  $$("[data-style]").forEach((b) => (b.onclick = () => { f.style = b.dataset.style; $$("[data-style]").forEach((x) => x.classList.toggle("on", x === b)); summary(); }));
   $$("[data-length]").forEach((b) => (b.onclick = () => { f.length = b.dataset.length; segPick(b.parentElement, "data-length", f.length); summary(); }));
   $$("[data-max]").forEach((b) => (b.onclick = () => { f.max_clips = +b.dataset.max; segPick(b.parentElement, "data-max", f.max_clips); summary(); }));
   $("#lang").onchange = (e) => (f.lang = e.target.value);
@@ -490,8 +527,8 @@ function jobRow(j, i) {
 }
 
 async function viewQueue() {
-  let sig = "";
-  paint(`${head("Hàng đợi", "Xử lý lần lượt từng video")}<div class="jobs">${[0, 1, 2].map(() => `<div class="glass skel" style="height:110px;border-radius:20px"></div>`).join("")}</div>`);
+  let sig = "", page = 1;
+  paint(`${head("Hàng đợi", "Xử lý lần lượt từng video")}<div class="jobs">${[0, 1, 2].map(() => `<div class="glass skel" style="height:110px;border-radius:20px"></div>`).join("")}</div><nav class="pager"></nav>`);
   const bind = () => {
     $$("[data-cancel]").forEach((b) => (b.onclick = async () => { await api(`/api/jobs/${b.dataset.cancel}/cancel`, { method: "POST" }); render(); }));
     $$("[data-retry]").forEach((b) => (b.onclick = async () => { await api(`/api/jobs/${b.dataset.retry}/retry`, { method: "POST" }); render(); }));
@@ -508,10 +545,13 @@ async function viewQueue() {
     }));
   };
   const render = async () => {
-    let jobs;
-    try { jobs = await api("/api/jobs"); } catch { return; }
+    const box = $(".jobs");
+    let d;
+    try { d = await api(`/api/jobs?page=${page}&size=${box ? rowsFit(box, 108, 12) : 5}`); } catch { return; }
     if (!location.hash.startsWith("#/queue")) return;
-    const s = jobs.map(jobSig).join("|");
+    const jobs = d.items, size = box ? rowsFit(box, 108, 12) : 5;
+    page = d.page;
+    const s = `${page}/${size}/${d.total}|${jobs.map(jobSig).join("|")}`;
     if (s === sig) {
       // same rows, same steps: only move the progress, keep animations running
       for (const j of jobs) {
@@ -532,16 +572,18 @@ async function viewQueue() {
       return;
     }
     const html = `${head("Hàng đợi", "Xử lý lần lượt từng video", `<a class="btn lime" href="#/new">${icon("i-plus")}Video mới</a>`)}
-      <div class="jobs scroll">${jobs.map((j, i) => jobRow(j, first ? i : 0)).join("")}</div>`;
+      <div class="jobs">${jobs.map((j, i) => jobRow(j, i)).join("")}</div><nav class="pager" id="pages"></nav>`;
     if (first) paint(html);
     else {
       // re-render rows without replaying the stagger
       view.innerHTML = html;
       $$(".job", view).forEach((r) => r.classList.remove("rise"));
     }
+    pager($("#pages"), page, pagesOf(d.total, size), (n) => { page = n; render(); });
     bind();
   };
   await render();
+  onFit(render);
   poll(render, 2500);
 }
 
@@ -676,46 +718,45 @@ function bindGrid(reload) {
   $$(".cc [data-pick]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); togglePick(b.dataset.pick); }));
 }
 
-const clipsSkeleton = () => `<div class="lib"><div class="lib-list"><div class="clips">${[...Array(10)].map(() => `<div class="cc skel"></div>`).join("")}</div></div>
-  <section class="glass detail"><div class="player"><div class="vph skel"></div><div class="facts"><div class="skel" style="width:62px;height:62px;border-radius:50%"></div><div class="skel sk-line" style="width:90%"></div><div class="skel sk-line" style="width:70%"></div></div></div>
-  <div class="more"><div class="skel sk-line"></div><div class="skel sk-line" style="width:80%"></div><div class="skel sk-line" style="width:60%"></div></div></section></div>`;
+const detailSkeleton = `<div class="player"><div class="vph skel"></div><div class="facts"><div class="skel" style="width:62px;height:62px;border-radius:50%"></div><div class="skel sk-line" style="width:90%"></div><div class="skel sk-line" style="width:70%"></div></div></div>
+  <div class="more"><div class="skel sk-line"></div><div class="skel sk-line" style="width:80%"></div><div class="skel sk-line" style="width:60%"></div></div>`;
 
-// one master/detail screen for both a job and the whole library
+// one master/detail screen for both a job and the whole library. load({page, size}) -> {clips, total, page}
 async function clipBrowser({ load, header, bar = () => "", every = 0, key }) {
   browser.sel = null;
   browser.editing = false;
-  let sig = null; // null = nothing rendered yet (an empty list is a valid result)
-  paint(header({}) + clipsSkeleton());
+  let sig = null, page = 1; // sig null = nothing rendered yet (an empty list is a valid result)
+  paint(`${header({})}<div class="lib"><div class="lib-list"><div class="lib-bar"></div><div class="clips" id="grid"></div><nav class="pager" id="pages"></nav></div><section class="glass detail" id="detail">${detailSkeleton}</section></div>`);
+  $("#grid").innerHTML = `<div class="cc skel"></div>`.repeat(gridFit($("#grid")));
   const empty = `<div class="empty-state" style="grid-column:1/-1"><div class="in"><div class="orb">${icon("i-film")}</div><p>Chưa có clip</p></div></div>`;
   const reload = async (force = false) => {
-    let data;
-    try { data = await load(); } catch (e) { paint(`<div class="empty-state"><div class="in"><p>${esc(e.message)}</p></div></div>`); return; }
-    if (location.hash !== key) return;
-    const s = data.clips.map((c) => `${c.id}:${c.status}:${c.score}:${c.title}:${c.hook}:${c.layout_used}:${c.caption_style}:${c.hook_style}`).join("|");
-    if (!force && s === sig) return;
     if (browser.editing && !force) return; // never wipe an open editor
+    const size = gridFit($("#grid"));
+    let data;
+    try { data = await load({ page, size }); } catch (e) { paint(`<div class="empty-state"><div class="in"><p>${esc(e.message)}</p></div></div>`); return; }
+    if (location.hash !== key) return;
+    page = data.page;
+    const s = `${page}/${size}/${data.total}|${data.clips.map((c) => `${c.id}:${c.status}:${c.score}:${c.title}:${c.hook}:${c.layout_used}:${c.caption_style}:${c.hook_style}`).join("|")}`;
+    if (!force && s === sig) return;
     const first = sig === null || force;
     sig = s;
     browser.clips = data.clips;
     if (!data.clips.some((c) => c.id === browser.sel)) browser.sel = data.clips[0]?.id || null;
-    const grid = data.clips.map((c, i) => clipThumb(c, first ? i : 0)).join("") || empty;
-    if (!$("#grid")) {
-      view.classList.remove("view-in");
-      view.innerHTML = header(data) + `<div class="lib">
-        <div class="lib-list">${bar(data) ? `<div class="lib-bar">${bar(data)}</div>` : ""}<div class="clips scroll" id="grid"></div></div>
-        <section class="glass detail" id="detail"></section></div>`;
-      placeThumbs(view);
-      data.bind?.();
-    }
+    $(".head", view).outerHTML = header(data);
+    $(".lib-bar").innerHTML = bar(data);
+    placeThumbs(view);
+    data.bind?.((n = 1) => { page = n; reload(true); });
     const g = $("#grid");
-    g.innerHTML = grid;
+    g.innerHTML = data.clips.map((c, i) => clipThumb(c, i)).join("") || empty;
     if (!first) $$(".cc", g).forEach((r) => r.classList.remove("rise"));
+    pager($("#pages"), page, pagesOf(data.total, size), (n) => { page = n; browser.editing = false; reload(true); });
     countUp(g);
     bindGrid(reload);
     refreshSchedBtn();
     showDetail(reload);
   };
   await reload();
+  onFit(() => reload());
   if (every) poll(() => reload(false), every);
   return reload;
 }
@@ -725,9 +766,10 @@ async function viewJob(id) {
   await clipBrowser({
     key: `#/job/${id}`,
     every: 4000,
-    load: async () => {
-      const j = await api(`/api/jobs/${id}`);
-      return { j, clips: j.clips.map((c) => ({ ...c, _abs: j.start, _mode: j.mode, _url: j.url, _thumb: j.thumb, _jobTitle: j.title, _jobId: j.id })) };
+    load: async ({ page, size }) => {
+      const j = await api(`/api/jobs/${id}`), total = j.clips.length;
+      page = Math.min(page, pagesOf(total, size));
+      return { j, total, page, clips: j.clips.slice((page - 1) * size, page * size).map((c) => ({ ...c, _abs: j.start, _mode: j.mode, _url: j.url, _thumb: j.thumb, _jobTitle: j.title, _jobId: j.id })) };
     },
     header: ({ j }) => head("Thư viện", j ? `${j.clips.length} clip từ 1 video` : "", `<span id="sched-btn">${schedBtn()}</span>`),
     bar: ({ j }) => j ? `<div class="vchip"><a class="btn sm icon" href="#/library" title="Tất cả clip">${icon("i-x", "sm")}</a>
@@ -738,33 +780,26 @@ async function viewJob(id) {
 async function viewLibrary() {
   await bankLoad();
   let filter = sessionStorage.getItem("libFilter") || "all";
-  let reload;
-  const count = (all, m) => all.filter((c) => m === "all" || c.mode === m).length;
-  reload = await clipBrowser({
+  await clipBrowser({
     key: "#/library",
     every: 6000,
-    load: async () => {
-      const all = await api("/api/clips");
-      const clips = all.filter((c) => filter === "all" || c.mode === filter).sort((a, b) => b.score - a.score)
-        .map((c) => ({ ...c, _abs: c.job_start, _mode: c.mode, _url: c.job_url, _thumb: c.job_thumb, _jobTitle: c.job_title, _jobId: c.job_id }));
-      return { clips, all, bind: () => $$("[data-f]").forEach((b) => (b.onclick = () => {
-        filter = b.dataset.f;
-        sessionStorage.setItem("libFilter", filter);
-        segPick(b.parentElement, "data-f", filter);
-        reload(true);
-      })) };
+    load: async ({ page, size }) => {
+      const d = await api(`/api/clips?page=${page}&size=${size}&mode=${filter}`);
+      return { ...d, clips: d.items.map((c) => ({ ...c, _abs: c.job_start, _mode: c.mode, _url: c.job_url, _thumb: c.job_thumb, _jobTitle: c.job_title, _jobId: c.job_id })),
+        bind: (go) => $$("[data-f]").forEach((b) => (b.onclick = () => { filter = b.dataset.f; sessionStorage.setItem("libFilter", filter); segPick(b.parentElement, "data-f", filter); go(1); })) };
     },
-    header: ({ all }) => head("Thư viện", all ? `${all.length} clip từ ${new Set(all.map((c) => c.job_id)).size} video` : "", `<span id="sched-btn">${schedBtn()}</span>`),
-    bar: ({ all }) => all ? seg([["all", `Tất cả <span class="n">${all.length}</span>`], ...Object.entries(MODES).filter(([k]) => count(all, k)).map(([k, m]) => [k, `${icon(m.icon)}${m.name} <span class="n">${count(all, k)}</span>`])], filter, "data-f") : "",
+    header: ({ modes, videos }) => head("Thư viện", modes ? `${Object.values(modes).reduce((a, b) => a + b, 0)} clip từ ${videos} video` : "&nbsp;", `<span id="sched-btn">${schedBtn()}</span>`),
+    bar: ({ modes }) => modes ? seg([["all", `Tất cả <span class="n">${Object.values(modes).reduce((a, b) => a + b, 0)}</span>`], ...Object.entries(MODES).filter(([k]) => modes[k]).map(([k, m]) => [k, `${icon(m.icon)}${m.name} <span class="n">${modes[k]}</span>`])], filter, "data-f") : "",
   });
 }
 
 // ---------------- schedule ----------------
 async function viewSchedule() {
   paint(`${head("Lịch đăng", "Tự đăng đúng giờ khi máy đang bật")}<div class="sched"><div class="glass skel"></div><div class="sched-main"><div class="glass skel"></div><div class="glass skel"></div></div></div>`);
-  const [clips, accounts, posts] = await Promise.all([api("/api/clips"), api("/api/accounts"), api("/api/posts")]);
+  const midnight = new Date().setHours(0, 0, 0, 0) / 1000, week = () => api(`/api/posts?since=${midnight}&until=${midnight + 7 * 86400}`);
+  const [clips, accounts, posts] = await Promise.all([picked.size ? api(`/api/clips?ids=${[...picked].join(",")}`) : [], api("/api/accounts"), week()]);
   if (location.hash !== "#/schedule") return;
-  const sel = clips.filter((c) => picked.has(c.id) && c.status === "ready");
+  const sel = clips.filter((c) => c.status === "ready");
   const ok = accounts.filter((a) => a.status === "ok");
   const chosen = new Set();   // nothing pre-selected: every post is public, the channel must be picked on purpose
   // start: a day of the coming week + a time; default = next quarter hour at least 10 min ahead
@@ -778,7 +813,6 @@ async function viewSchedule() {
   const channels = [...new Set(sel.map((c) => c.channel).filter(Boolean))];
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
   const dayKey = (t) => { const d = new Date(t * 1000); d.setHours(0, 0, 0, 0); return +d; };
-  const list = [...posts.filter((p) => p.status === "scheduled").reverse(), ...posts.filter((p) => p.status !== "scheduled").slice(0, 30)];
   const stOf = (p) => p.status === "posted" ? `<span class="st ok">Đã đăng</span>` : p.status === "failed" ? `<span class="st bad" title="${esc(p.error)}">Lỗi</span>`
     : p.status === "posting" ? `<span class="st run">${icon("i-loader", "spin")}Đang gửi</span>`
     : p.status === "handed" ? `<span class="st run" title="Muse đang kiểm trùng và lên lịch trong YouTube Studio">${icon("i-loader", "spin")}Muse đang đăng</span>` : `<span class="st">${icon("i-clock")}Chờ</span>`;
@@ -787,13 +821,11 @@ async function viewSchedule() {
   paint(`${head("Lịch đăng", "Tự đăng đúng giờ khi máy đang bật")}
   <div class="sched">
     <section class="glass sched-cfg">
-      <div class="stack scroll">
-        <div><div class="label">Clip đã chọn <b class="num">${sel.length}</b></div>
-          ${sel.length ? `<div class="picked">${sel.slice(0, 14).map((c, i) => `<img src="${c.thumb_url}" title="${esc(c.title)}" alt="" style="--i:${i}">`).join("")}</div>`
-            : `<a class="btn sm" href="#/library">${icon("i-film", "sm")}Chọn trong thư viện</a>`}</div>
-        <div><div class="label">Đăng lên</div><div style="display:grid;gap:8px">
-          ${ok.length ? ok.map((a) => `<label class="acc-row"><span class="logo ${a.platform}">${icon(PLATFORM[a.platform].icon)}</span>
-            <span class="who"><b>${esc(a.name || a.handle)}</b><span class="meta">${a.via === "muse" ? "YouTube qua Muse" : PLATFORM[a.platform].name} · ${esc(a.handle || "")}${a.topic ? ` · ${esc(a.topic)}` : ""}</span></span>
+      <div class="stack">
+        <div class="chosen"><span class="label">Clip đã chọn</span>${sel.length ? `<div class="picked">${sel.slice(0, 6).map((c, i) => `<img src="${c.thumb_url}" title="${esc(c.title)}" alt="" style="--i:${i}">`).join("")}${sel.length > 6 ? `<b class="num">+${sel.length - 6}</b>` : ""}</div>` : `<a class="btn sm" href="#/library">${icon("i-film", "sm")}Chọn trong thư viện</a>`}</div>
+        <div><div class="label">Đăng lên</div><div class="chans ${ok.length > 1 ? "many" : ""}">
+          ${ok.length ? ok.map((a) => `<label class="acc-row" title="${a.via === "muse" ? "YouTube qua Muse" : PLATFORM[a.platform].name}${a.topic ? ` · ${esc(a.topic)}` : ""}"><span class="logo ${a.platform}">${icon(PLATFORM[a.platform].icon)}</span>
+            <span class="who"><b>${esc(a.name || a.handle)}</b><span class="meta">${esc(a.handle || "")}</span></span>
             <input type="checkbox" class="check" data-acc="${a.id}"></label>`).join("")
             : `<a class="btn sm" href="#/accounts">${icon("i-link", "sm")}Kết nối tài khoản</a>`}</div></div>
         <div><div class="label">Bắt đầu <b id="when"></b></div>
@@ -803,11 +835,9 @@ async function viewSchedule() {
             <span class="colon">:</span>
             <div class="dial" data-unit="m"><button type="button" data-step="15" aria-label="Tăng phút">${icon("i-chev-up", "sm")}</button><b class="num" id="mm">${pad(st.m)}</b><button type="button" data-step="-15" aria-label="Giảm phút">${icon("i-chev-down", "sm")}</button></div>
             <div class="slots">${SLOTS.map(([h, m]) => `<button type="button" class="slot" data-slot="${h}:${m}">${h}:${pad(m)}</button>`).join("")}</div>
-          </div>
-          <div class="plan meta" id="plan"></div>
-        </div>
-        <div><div class="label">Giãn cách</div>${seg([[0, "0"], [60, "1h"], [120, "2h"], [240, "4h"], [1440, "1 ngày"]], st.interval, "data-int", "full")}</div>
-        <div><div class="label">Ghi nguồn</div><input type="text" id="credit" value="${channels.length === 1 ? esc(`Nguồn: ${channels[0]}`) : ""}" placeholder="Nguồn: tên kênh gốc"></div>
+          </div></div>
+        <div><div class="label">Giãn cách <b class="plan" id="plan"></b></div>${seg([[0, "0"], [60, "1h"], [120, "2h"], [240, "4h"], [1440, "1 ngày"]], st.interval, "data-int", "full")}</div>
+        <input type="text" id="credit" value="${channels.length === 1 ? esc(`Nguồn: ${channels[0]}`) : ""}" placeholder="Ghi nguồn: tên kênh gốc" aria-label="Ghi nguồn">
       </div>
       <div class="cta-bar"><button class="btn lime lg block" id="go" ${sel.length && ok.length ? "" : "disabled"}>${icon("i-calendar")}${sel.length * ok.length ? `Lên lịch <span class="num">${sel.length * ok.length}</span> bài` : "Lên lịch"}</button></div>
     </section>
@@ -817,19 +847,32 @@ async function viewSchedule() {
         return `<div class="day ${di === 0 ? "today" : ""} ${+d === st.day ? "pick" : ""}" data-wday="${+d}"><div class="dh"><small>${d.toLocaleDateString("vi-VN", { weekday: "short" })}</small><b class="num">${d.getDate()}</b></div>
           ${ev.map((p, i) => `<div class="ev ${p.platform} ${p.status}" style="--i:${i + di}" title="${esc(p.clip_title)}"><div class="h">${icon(PLATFORM[p.platform].icon)}<span class="num">${new Date(p.scheduled_at * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span></div><div class="tt">${esc(p.clip_title || "")}</div></div>`).join("")}<div class="ghosts" data-g="${+d}"></div></div>`;
       }).join("")}</section>
-      <section class="glass feed"><div class="hd label">Bài đăng</div><div class="rows">
-        ${list.map((p, i) => `<div class="r rise" style="--i:${i}"><span class="logo ${p.platform}">${icon(PLATFORM[p.platform].icon)}</span>
+      <section class="glass feed"><div class="hd label">Bài đăng <span class="num" id="ptotal"></span><nav class="pager" id="pages"></nav></div><div class="rows" id="rows"></div></section>
+    </div>
+  </div>`);
+
+  let page = 1, seen = "";
+  const feed = async () => {
+    const box = $("#rows"), size = rowsFit(box, 44), d = await api(`/api/posts?page=${page}&size=${size}`);
+    if (!box.isConnected) return;
+    page = d.page;
+    const now = `${page}/${size}/${d.total}|${d.items.map((p) => p.id + p.status).join()}`;
+    if (now === seen) return;
+    seen = now;
+    $("#ptotal").textContent = d.total || "";
+    pager($("#pages"), page, pagesOf(d.total, size), (n) => { page = n; feed(); });
+    box.innerHTML = d.items.map((p, i) => `<div class="r rise" style="--i:${i}"><span class="logo ${p.platform}">${icon(PLATFORM[p.platform].icon)}</span>
           <span class="tt">${esc(p.clip_title || "(đã xoá)")}</span><span class="meta">${esc(p.account_name || p.account_handle || "")}</span>
           <span class="meta num">${fmtDate(p.posted_at || p.scheduled_at)}</span>
           <span class="acts">${stOf(p)}
             ${p.url ? `<a class="btn sm icon" href="${esc(p.url)}" target="_blank" rel="noreferrer" title="Mở">${icon("i-external", "sm")}</a>` : ""}
             ${p.status === "failed" ? `<button class="btn sm icon" data-retry-post="${p.id}" title="Đăng lại">${icon("i-refresh", "sm")}</button>` : ""}
-            ${["scheduled", "failed"].includes(p.status) ? `<button class="btn sm icon danger" data-del-post="${p.id}" title="Bỏ">${icon("i-trash", "sm")}</button>` : ""}</span></div>`).join("")
-          || `<div class="none2">Chưa có bài đăng</div>`}
-      </div></section>
-    </div>
-  </div>`);
-
+            ${["scheduled", "failed"].includes(p.status) ? `<button class="btn sm icon danger" data-del-post="${p.id}" title="Bỏ">${icon("i-trash", "sm")}</button>` : ""}</span></div>`).join("") || `<div class="none2">Chưa có bài đăng</div>`;
+    $$("[data-del-post]").forEach((b) => (b.onclick = async () => { await api(`/api/posts/${b.dataset.delPost}`, { method: "DELETE" }); viewSchedule(); }));
+    $$("[data-retry-post]").forEach((b) => (b.onclick = async () => { await api(`/api/posts/${b.dataset.retryPost}/retry`, { method: "POST" }); viewSchedule(); }));
+  };
+  feed();
+  onFit(feed);
   $$("[data-acc]").forEach((b) => (b.onchange = () => { b.checked ? chosen.add(b.dataset.acc) : chosen.delete(b.dataset.acc); refresh(); }));
   const go = $("#go");
   const fmtT = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -845,8 +888,8 @@ async function viewSchedule() {
     $("#when").classList.toggle("bad", past);
     const times = sel.map((_, i) => t0 + i * st.interval * 60000);
     const last = times[times.length - 1];
-    $("#plan").innerHTML = past ? `<span class="warn">Giờ này đã qua, chọn giờ muộn hơn</span>`
-      : !sel.length ? "Chọn clip để xem lịch dự kiến"
+    $("#plan").innerHTML = past ? `<span class="warn">Giờ này đã qua</span>`
+      : !sel.length ? ""
       : sel.length === 1 || !st.interval ? `${sel.length} clip đăng cùng lúc ${fmtT(t0)}`
       : `${sel.length} clip · bài cuối ${fmtD(last)} ${fmtT(last)}`;
     $$(".ghosts").forEach((g) => (g.innerHTML = ""));
@@ -873,8 +916,6 @@ async function viewSchedule() {
   });
   $$("[data-slot]").forEach((b) => (b.onclick = () => { [st.h, st.m] = b.dataset.slot.split(":").map(Number); refresh(); }));
   $$("[data-int]").forEach((b) => (b.onclick = () => { st.interval = +b.dataset.int; segPick(b.parentElement, "data-int", st.interval); refresh(); }));
-  $$("[data-del-post]").forEach((b) => (b.onclick = async () => { await api(`/api/posts/${b.dataset.delPost}`, { method: "DELETE" }); viewSchedule(); }));
-  $$("[data-retry-post]").forEach((b) => (b.onclick = async () => { await api(`/api/posts/${b.dataset.retryPost}/retry`, { method: "POST" }); viewSchedule(); }));
   go.onclick = async () => {
     if (!chosen.size) return toast("Chọn ít nhất một kênh", true);
     const names = ok.filter((a) => chosen.has(a.id)).map((a) => `${a.name || a.handle} (${a.handle || PLATFORM[a.platform].name})`);
@@ -895,105 +936,10 @@ async function viewSchedule() {
   refresh();
   poll(async () => {
     if (location.hash !== "#/schedule") return;
-    const now = await api("/api/posts");
+    const now = await week();
+    feed();
     if (JSON.stringify(now.map((p) => p.status)) !== JSON.stringify(posts.map((p) => p.status))) viewSchedule();
   }, 8000);
-}
-
-// ---------------- template bank ----------------
-// ---------------- accounts ----------------
-async function viewAccounts() {
-  let sig = null;
-  const ui = { login: null, cookieOpen: false, quota: {} };
-  paint(`${head("Tài khoản", "Kênh đăng bài và AI làm việc cho ClipForge")}<div class="plats">${[0, 1, 2].map(() => `<div class="glass skel plat"></div>`).join("")}</div>`);
-  const row = (a, extra = "") => `<div class="acc-row">
-      <span class="who"><b>${esc(a.name || (a.status === "connecting" ? "Đang chờ đăng nhập…" : ""))}</b><span class="meta">${esc(a.handle || "")}${a.topic ? ` · ${esc(a.topic)}` : ""}${a.status === "error" ? ` · ${esc(a.error)}` : ""}</span></span>
-      ${a.status === "connecting" ? `<span class="st run">${icon("i-loader", "spin")}Đang nối</span>` : a.status === "ok" ? `<span class="st ok">${icon("i-check")}Sẵn sàng</span>` : `<span class="st bad">Lỗi</span>`}
-      ${extra}</div>`;
-  const render = async (force = false) => {
-    const [accs, muse, ai] = await Promise.all([api("/api/accounts"), api("/api/muse"), api("/api/ai")]);
-    if (location.hash !== "#/accounts") return;
-    const s = JSON.stringify([accs, muse, ai, ui]);
-    const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-    if (!force && (s === sig || typing)) return;
-    const first = sig == null;
-    sig = s;
-    const tik = accs.filter((a) => a.platform === "tiktok");
-    const yt = accs.filter((a) => a.platform === "youtube" && a.via === "muse");
-    const syncing = muse.sync?.status === "running";
-    const cards = [
-      `<section class="glass plat tiktok"><span class="glow"></span>
-        <div class="ph"><span class="logo tiktok">${icon("b-tiktok")}</span><div><h3>TikTok</h3><span class="meta">${tik.length ? `${tik.length} kênh` : "Chưa kết nối"}</span></div></div>
-        <div class="list">${tik.map((a) => row(a, `<button class="btn sm icon danger" data-rm="${a.id}" title="Ngắt kết nối">${icon("i-trash", "sm")}</button>`)).join("") || `<div class="none">${icon("b-tiktok", "lg")}Chưa có kênh</div>`}</div>
-        <div class="howto">Mở cửa sổ Chrome để đăng nhập. Phiên được lưu riêng cho từng kênh.</div>
-        <button class="btn lime lg block" data-add="tiktok">${icon("i-plus")}Kết nối TikTok</button></section>`,
-      `<section class="glass plat youtube"><span class="glow"></span>
-        <div class="ph"><span class="logo youtube">${icon("b-youtube")}</span><div><h3>YouTube · qua Muse</h3><span class="meta">${yt.length ? `${yt.length} kênh Muse quản lý` : "Chưa đồng bộ kênh"}</span></div></div>
-        <div class="list scroll">${yt.map((a) => row(a)).join("") || `<div class="none">${icon("b-youtube", "lg")}Bấm đồng bộ để lấy kênh từ Muse</div>`}</div>
-        <div class="howto">Muse tự kiểm trùng trong Studio rồi lên lịch đăng; ClipForge gửi file + tiêu đề + giờ vào <a href="${esc(muse.thread_url)}" target="_blank" rel="noreferrer" class="lnk">thread Muse</a>.
-          Cookie muse.ai: ${muse.cookies ? `<b class="okc">đã có</b>` : `<b class="badc">chưa có</b>`} · <a href="#" id="ck" class="lnk">${ui.cookieOpen ? "đóng" : "cập nhật"}</a>
-          ${muse.sync?.status === "error" ? `<br><span class="badc">${esc(muse.sync.error)}</span>` : ""}</div>
-        ${ui.cookieOpen ? `<div class="paste"><textarea id="ck-raw" placeholder="Dán JSON cookie muse.ai (Cookie-Editor → Export → JSON)"></textarea><button class="btn sm" id="ck-save">${icon("i-check", "sm")}Lưu cookie</button></div>` : ""}
-        <button class="btn indigo lg block" id="sync" ${muse.cookies && !syncing ? "" : "disabled"}>${syncing ? `${icon("i-loader", "spin")}Muse đang trả lời…` : `${icon("i-refresh")}Đồng bộ kênh từ Muse`}</button></section>`,
-      `<section class="glass plat ai"><span class="glow"></span>
-        <div class="ph"><span class="logo ai">${icon("i-sparkles")}</span><div><h3>Tài khoản agy</h3><span class="meta">Chọn AI cho từng việc ở <a href="#/ai">Cắm AI</a></span></div></div>
-        <div class="list scroll">${ai.accounts.map((a) => `<div class="acc-row"><span class="who"><b>${esc(a.email)}</b><span class="meta">${a.kind === "agy_login" ? "Phiên đăng nhập của agy · chỉ chạy khi agy đang là tài khoản này" : ui.quota[a.email] || "Tài khoản agy của ClipForge"}</span></span>
-            ${a.kind === "agy_login" ? "" : `<button class="btn sm" data-q="${esc(a.email)}">Quota</button>`}<button class="btn sm icon danger" data-airm="${esc(a.email)}" title="Gỡ">${icon("i-trash", "sm")}</button></div>`).join("")
-          || `<div class="none">${icon("i-sparkles", "lg")}Chưa có tài khoản agy riêng</div>`}</div>
-        ${ui.login ? `<div class="paste"><span class="meta">Đăng nhập trong tab vừa mở, rồi dán URL trang cuối (bắt đầu bằng https://antigravity.google/oauth-callback?code=…)</span>
-            <input type="text" id="cb" placeholder="https://antigravity.google/oauth-callback?code=..."><div class="row2"><button class="btn sm lime" id="cb-ok">${icon("i-check", "sm")}Xác nhận</button><button class="btn sm" id="cb-x">Huỷ</button></div></div>`
-          : `<div class="howto">agy chỉ dùng tài khoản thêm ở đây, không đụng tài khoản agyxt chung của máy.</div>`}
-        <button class="btn lg block" id="ai-add">${icon("i-plus")}Thêm tài khoản agy</button></section>`,
-    ];
-    const html = `${head("Tài khoản", "Kênh đăng bài và AI làm việc cho ClipForge")}<div class="plats">${cards.map((c, i) => c.replace('class="glass plat', `style="--i:${i}" class="${first ? "rise " : ""}glass plat`)).join("")}</div>`;
-    if (first) paint(html); else { view.innerHTML = html; placeThumbs(view); }
-
-    $$("[data-add]").forEach((b) => (b.onclick = async () => {
-      b.disabled = true;
-      try { await api("/api/accounts", { method: "POST", body: { platform: b.dataset.add } }); toast("Đăng nhập TikTok trong cửa sổ Chrome vừa mở"); } catch (e) { toast(e.message, true); }
-      render(true);
-    }));
-    $$("[data-rm]").forEach((b) => (b.onclick = async () => {
-      if (!(await ask("Ngắt kết nối tài khoản này? Bài đã lên lịch cho nó sẽ bị bỏ.", null, "Đồng ý"))) return;
-      await api(`/api/accounts/${b.dataset.rm}`, { method: "DELETE" });
-      render(true);
-    }));
-    $("#ck").onclick = (e) => { e.preventDefault(); ui.cookieOpen = !ui.cookieOpen; render(true); };
-    const ckSave = $("#ck-save");
-    if (ckSave) ckSave.onclick = async () => {
-      try { await api("/api/muse/cookies", { method: "POST", body: { raw: $("#ck-raw").value } }); ui.cookieOpen = false; toast("Đã lưu cookie muse.ai"); render(true); }
-      catch (e) { toast(e.message, true); }
-    };
-    $("#sync").onclick = async () => { await api("/api/muse/sync", { method: "POST", body: { ask: true } }); toast("Đã hỏi Muse danh sách kênh, chờ Muse trả lời"); render(true); };
-    $("#ai-add").onclick = async () => {
-      try { ui.login = await api("/api/ai/login", { method: "POST" }); window.open(ui.login.url, "_blank", "noopener"); render(true); }
-      catch (e) { toast(e.message, true); }
-    };
-    const cbOk = $("#cb-ok");
-    if (cbOk) {
-      cbOk.onclick = async () => {
-        cbOk.disabled = true;
-        try { const r = await api("/api/ai/login/finish", { method: "POST", body: { pasted: $("#cb").value, state: ui.login.state } }); ui.login = null; toast(`Đã thêm ${r.email}`); render(true); }
-        catch (e) { toast(e.message, true); cbOk.disabled = false; }
-      };
-      $("#cb-x").onclick = () => { ui.login = null; render(true); };
-    }
-    $$("[data-q]").forEach((b) => (b.onclick = async () => {
-      b.disabled = true;
-      try {
-        const q = await api(`/api/ai/accounts/${encodeURIComponent(b.dataset.q)}/quota`);
-        ui.quota[b.dataset.q] = Object.keys(q).length ? `Còn ${Math.round(q.gemini_5h ?? 0)}% (5h) · ${Math.round(q.gemini_weekly ?? 0)}% (tuần)` : "Không đọc được quota";
-      } catch (e) { ui.quota[b.dataset.q] = e.message; }
-      render(true);
-    }));
-    $$("[data-airm]").forEach((b) => (b.onclick = async () => {
-      if (!(await ask(`Gỡ ${b.dataset.airm} khỏi ClipForge?`, null, "Đồng ý"))) return;
-      await api(`/api/ai/accounts/${encodeURIComponent(b.dataset.airm)}`, { method: "DELETE" });
-      render(true);
-    }));
-  };
-  await render();
-  poll(() => render(), 4000);
 }
 
 // ---------------- shell ----------------
@@ -1011,7 +957,7 @@ async function quota(refresh = false) {
   $(".gauge span", el).textContent = q.error ? "–" : q.loading ? "…" : `${s}%`;
   for (const [cls, v] of [["fg", s], ["week", w]]) { const c = $(`.${cls}`, el); c.style.strokeDashoffset = 100 - v; c.style.opacity = v ? 1 : 0; c.setAttribute("class", `${cls} ${heat(v)}`); }
   const row = (name, x, cls) => `<p><span>${name}</span><em>${x?.used ?? 0}%</em><i class="${cls} ${heat(x?.used ?? 0)}" style="--v:${x?.used ?? 0}"></i><small>${x?.resets ? `Làm mới ${esc(x.resets)}` : "Chưa bắt đầu phiên"}</small></p>`;
-  $(".qpop", el).innerHTML = `<b>Quota Claude đã dùng${q.profile ? ` · ${esc(q.profile)}` : ""}</b>${q.error ? `<small>${esc(q.error)}</small>` : row("Phiên 5 giờ", q.session, "") + row("Tuần này", q.week, "week")}`;
+  $(".qpop", el).innerHTML = `<b>Quota Claude đã dùng</b>${q.account ? `<small>${esc(q.account)}</small>` : ""}${q.error ? `<small>${esc(q.error)}</small>` : row("Phiên 5 giờ", q.session, "") + row("Tuần này", q.week, "week")}`;
   if (q.loading) setTimeout(quota, 2500);
 }
 async function sys() {
@@ -1038,16 +984,18 @@ function moveGlow() {
 }
 
 export function route() {
+  refit = null;
   clearInterval(poller);
   leaveStudio();
   leaveChat();
   leaveAI();
+  leaveAccounts();
   fresh = true;
   const h = location.hash || "#/new";
   const [, name, arg] = h.split("/");
   $$(".rail nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === ({ job: "library", edit: "library", templates: "bank" }[name] || name)));
   moveGlow();
-  ({ new: viewNew, queue: viewQueue, library: viewLibrary, schedule: viewSchedule, accounts: viewAccounts, bank: viewBank, templates: viewBank, job: () => viewJob(arg), edit: () => viewStudio(arg), chat: () => viewChat(arg || ""), ai: viewAI, autopilot: viewAutopilot }[name] || viewNew)();
+  ({ new: viewNew, queue: viewQueue, library: viewLibrary, schedule: viewSchedule, accounts: () => viewAccounts(arg), bank: viewBank, templates: viewBank, job: () => viewJob(arg), edit: () => viewStudio(arg), chat: () => viewChat(arg || ""), ai: viewAI, autopilot: viewAutopilot }[name] || viewNew)();
 }
 
 // cursor spotlight on glass surfaces
@@ -1063,7 +1011,8 @@ document.addEventListener("animationend", (e) => {
   if (e.animationName === "rise") e.target.classList.remove("rise");
   if (e.animationName === "viewIn" && e.target.parentElement === view && e.target === view.lastElementChild) view.classList.remove("view-in");
 });
-window.addEventListener("resize", () => { placeThumbs(); moveGlow(); });
+let fitting = 0;
+window.addEventListener("resize", () => { placeThumbs(); moveGlow(); clearTimeout(fitting); fitting = setTimeout(() => refit?.(), 180); });
 window.addEventListener("hashchange", route);
 document.fonts?.ready.then(() => placeThumbs());
 route();

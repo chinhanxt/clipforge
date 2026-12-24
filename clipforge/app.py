@@ -145,13 +145,19 @@ def create_job(j: JobIn):
     return db.get("jobs", jid)
 
 
+def paged(sql, args, page, size):
+    """One page of a query: {"items", "total", "page"}; asking past the end gives the last page."""
+    total = db.query(f"SELECT COUNT(*) n FROM ({sql})", args)[0]["n"]
+    size = max(1, min(100, size))
+    page = max(1, min(page, -(-total // size) or 1))
+    return {"items": db.query(f"{sql} LIMIT ? OFFSET ?", (*args, size, (page - 1) * size)), "total": total, "page": page}
+
+
 @app.get("/api/jobs")
-def list_jobs():
-    jobs = db.query("SELECT * FROM jobs ORDER BY created DESC LIMIT 200")
-    counts = {r["job_id"]: r["n"] for r in db.query("SELECT job_id, COUNT(*) n FROM clips WHERE status='ready' GROUP BY job_id")}
-    for j in jobs:
-        j["clips"] = counts.get(j["id"], 0)
-    return jobs
+def list_jobs(page: int = 1, size: int = 20):
+    out = paged("SELECT j.*, (SELECT COUNT(*) FROM clips c WHERE c.job_id=j.id AND c.status IN ('ready','archived')) AS clips FROM jobs j ORDER BY j.created DESC", (), page, size)
+    out["active"] = db.query("SELECT COUNT(*) n FROM jobs WHERE status IN ('queued','running')")[0]["n"]
+    return out
 
 
 @app.get("/api/jobs/{jid}")
@@ -199,11 +205,21 @@ def delete_job(jid: str):
 
 # ---------- clips ----------
 
+CLIPS = ("SELECT c.*, j.title AS job_title, j.mode AS mode, j.channel AS channel, j.start AS job_start, j.url AS job_url, j.thumb AS job_thumb FROM clips c JOIN jobs j ON j.id=c.job_id "
+         "WHERE c.status IN ('ready','rendering','queued','archived')")
+
+
 @app.get("/api/clips")
-def list_clips():
-    rows = db.query("SELECT c.*, j.title AS job_title, j.mode AS mode, j.channel AS channel, j.start AS job_start, j.url AS job_url, j.thumb AS job_thumb FROM clips c JOIN jobs j ON j.id=c.job_id "
-                    "WHERE c.status IN ('ready','rendering','queued','archived') ORDER BY c.created DESC LIMIT 300")
-    return [_public_clip(c) for c in rows]
+def list_clips(page: int = 1, size: int = 20, mode: str = "all", ids: str = ""):
+    """A page of the library, best first; or just the clips named in ids."""
+    if ids:
+        want = ids.split(",")[:200]
+        return [_public_clip(c) for c in db.query(f"{CLIPS} AND c.id IN ({','.join('?' * len(want))})", tuple(want))]
+    out = paged(f"{CLIPS} AND (?='all' OR j.mode=?) ORDER BY c.score DESC, c.created DESC, c.id", (mode, mode), page, size)
+    out["items"] = [_public_clip(c) for c in out["items"]]
+    out["modes"] = {m["mode"]: m["n"] for m in db.query(f"SELECT mode, COUNT(*) n FROM ({CLIPS}) GROUP BY mode")}
+    out["videos"] = db.query(f"SELECT COUNT(DISTINCT job_id) n FROM ({CLIPS})")[0]["n"]
+    return out
 
 
 @app.get("/api/clips/{cid}")
@@ -337,69 +353,6 @@ def delete_account(aid: str):
     return {"ok": True}
 
 
-# ---------- AI accounts (which model writes, and ClipForge's own agy logins) ----------
-
-@app.get("/api/ai")
-def ai_status():
-    from . import ai_accounts
-    from .llm import current_backend
-    return {"llm": current_backend(), "accounts": ai_accounts.accounts()}
-
-
-class AISettingsIn(BaseModel):
-    llm: str
-
-
-@app.post("/api/ai/settings")
-def ai_settings(a: AISettingsIn):
-    from .config import SETTINGS
-    if a.llm not in ("claude", "agy"):
-        raise HTTPException(400)
-    from . import ai_accounts
-    if a.llm == "agy" and not ai_accounts.accounts():
-        raise HTTPException(400, "Thêm tài khoản agy cho ClipForge trước khi chuyển sang agy")
-    cur = json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {}
-    cur["llm"] = a.llm
-    SETTINGS.write_text(json.dumps(cur), encoding="utf-8")
-    return {"llm": a.llm}
-
-
-@app.post("/api/ai/login")
-def ai_login():
-    from . import ai_accounts
-    return ai_accounts.start_login()
-
-
-class AILoginIn(BaseModel):
-    pasted: str
-    state: str | None = None
-
-
-@app.post("/api/ai/login/finish")
-def ai_login_finish(a: AILoginIn):
-    from . import ai_accounts
-    try:
-        return {"email": ai_accounts.finish_login(a.pasted, a.state)}
-    except ai_accounts.AccountError as e:
-        raise HTTPException(400, str(e)) from e
-
-
-@app.delete("/api/ai/accounts/{email}")
-def ai_remove(email: str):
-    from . import ai_accounts
-    ai_accounts.remove(email)
-    return {"ok": True}
-
-
-@app.get("/api/ai/accounts/{email}/quota")
-def ai_quota(email: str):
-    from . import ai_accounts
-    try:
-        return ai_accounts.quota(email)
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(400, str(e)[:200]) from e
-
-
 # ---------- posts ----------
 
 @app.post("/api/posts")
@@ -426,11 +379,16 @@ def schedule(p: PostIn):
     return {"created": created}
 
 
+POSTS = ("SELECT p.*, c.title AS clip_title, c.job_id, c.idx, a.name AS account_name, a.handle AS account_handle "
+         "FROM posts p LEFT JOIN clips c ON c.id=p.clip_id LEFT JOIN accounts a ON a.id=p.account_id")
+
+
 @app.get("/api/posts")
-def list_posts():
-    return db.query("SELECT p.*, c.title AS clip_title, c.job_id, c.idx, a.name AS account_name, a.handle AS account_handle "
-                    "FROM posts p LEFT JOIN clips c ON c.id=p.clip_id LEFT JOIN accounts a ON a.id=p.account_id "
-                    "ORDER BY p.scheduled_at DESC LIMIT 500")
+def list_posts(page: int = 1, size: int = 20, since: float = 0, until: float = 0):
+    """A page of posts, the waiting ones first; or everything between two moments."""
+    if until:
+        return db.query(f"{POSTS} WHERE p.scheduled_at>=? AND p.scheduled_at<? ORDER BY p.scheduled_at", (since, until))
+    return paged(f"{POSTS} ORDER BY p.status='scheduled' DESC, CASE p.status WHEN 'scheduled' THEN p.scheduled_at ELSE -p.scheduled_at END", (), page, size)
 
 
 @app.delete("/api/posts/{pid}")

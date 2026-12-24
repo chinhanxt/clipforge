@@ -1,5 +1,5 @@
 // Kho mẫu: every style and template playing live over a neutral picture. Also the style cards used elsewhere.
-import { $, $$, api, ask, esc, head, icon, paint, seg, segPick, toast, placeThumbs } from "./app.js";
+import { $, $$, api, ask, esc, head, icon, paint, seg, segPick, gridFit, pager, pagesOf, onFit, toast, placeThumbs } from "./app.js";
 import { Picture, Player } from "/engine/player.js";
 
 let CAT = null, pic = null;
@@ -50,15 +50,15 @@ const GROUPS = { behind: "Sau lưng người nói", reels: "Kệ video", cards: 
 const TABS = [["style", "Phong cách"], ["effect", "Hiệu ứng"], ["graphic", "Đồ hoạ"], ["caption", "Phụ đề"], ["hook", "Tiêu đề"], ["transition", "Chuyển cảnh"]];
 
 export async function viewBank() {
-  paint(`${head("Kho mẫu")}<div class="bank-grid">${[...Array(12)].map(() => `<div class="demo skel"></div>`).join("")}</div>`);
+  paint(`${head("Kho mẫu")}<div class="bank-list"><div class="bank-grid">${[...Array(12)].map(() => `<div class="demo skel"></div>`).join("")}</div></div>`);
   await catalog(true);
   if (!location.hash.startsWith("#/bank")) return;
-  const st = { tab: sessionStorage.getItem("bankTab") || "style", sel: null, group: "all" };
+  const st = { tab: sessionStorage.getItem("bankTab") || "style", sel: null, group: "all", page: 1 };
   const list = () => st.tab === "style" ? CAT.styles : Object.values(CAT.blocks).filter((b) => b.kind === st.tab && (st.group === "all" || b.group === st.group));
   const n = (k) => (k === "style" ? CAT.styles.length : Object.values(CAT.blocks).filter((b) => b.kind === k).length);
   paint(`${head("Kho mẫu", "", `<button class="btn" id="clone">${icon("i-sparkles")}Học từ video mẫu</button>`)}
     <div class="bank-bar">${seg(TABS.map(([k, x]) => [k, `${x} <span class="n">${n(k)}</span>`]), st.tab, "data-tab")}<div class="chips" id="groups"></div></div>
-    <div class="bank"><div class="bank-grid scroll" id="g"></div><section class="glass bank-side" id="side"></section></div>`);
+    <div class="bank"><div class="bank-list"><div class="bank-grid" id="g"></div><nav class="pager" id="pages"></nav></div><section class="glass bank-side" id="side"></section></div>`);
   const side = () => {
     const isStyle = st.tab === "style", x = isStyle ? CAT.styles.find((s) => s.id === st.sel) : CAT.blocks[st.sel];
     if (!x) return ($("#side").innerHTML = "");
@@ -75,13 +75,16 @@ export async function viewBank() {
     const items = list();
     if (!items.some((x) => x.id === st.sel)) st.sel = items[0]?.id;
     $("#groups").innerHTML = st.tab === "effect" ? [["all", "Tất cả"], ...Object.entries(GROUPS)].map(([k, x]) => `<button class="chip ${st.group === k ? "on" : ""}" data-g="${k}">${x}</button>`).join("") : "";
-    $$("[data-g]").forEach((b) => (b.onclick = () => { st.group = b.dataset.g; draw(); }));
-    $("#g").innerHTML = items.map((x, i) => `<button type="button" class="scard rise ${x.id === st.sel ? "on" : ""}" data-hover data-id="${x.id}" style="--i:${Math.min(i, 14)}">${demoBox(`${st.tab === "style" ? "style" : "block"}/${x.id}`)}<span>${esc(x.name)}</span></button>`).join("");
+    $$("[data-g]").forEach((b) => (b.onclick = () => { st.group = b.dataset.g; st.page = 1; draw(); }));
+    const size = gridFit($("#g"), 28), pages = pagesOf(items.length, size);
+    st.page = Math.min(st.page, pages);
+    pager($("#pages"), st.page, pages, (n) => { st.page = n; draw(); });
+    $("#g").innerHTML = items.slice((st.page - 1) * size, st.page * size).map((x, i) => `<button type="button" class="scard rise ${x.id === st.sel ? "on" : ""}" data-hover data-id="${x.id}" style="--i:${Math.min(i, 14)}">${demoBox(`${st.tab === "style" ? "style" : "block"}/${x.id}`)}<span>${esc(x.name)}</span></button>`).join("");
     $$("[data-id]").forEach((b) => (b.onclick = () => { st.sel = b.dataset.id; $$("[data-id]").forEach((o) => o.classList.toggle("on", o === b)); side(); }));
     demos($("#g"));
     side();
   };
-  $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; st.group = "all"; sessionStorage.setItem("bankTab", st.tab); segPick(b.parentElement, "data-tab", st.tab); draw(); }));
+  $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; st.group = "all"; st.page = 1; sessionStorage.setItem("bankTab", st.tab); segPick(b.parentElement, "data-tab", st.tab); draw(); }));
   $("#clone").onclick = () => {
     $("#side").innerHTML = `<form class="bank-info stack" id="cf"><h3>Học từ video mẫu</h3><p>Dán link một video ngắn bạn thích. Hệ thống đo nhịp cắt, màu, phụ đề rồi ghép thành phong cách mới từ mẫu có sẵn.</p>
       <label class="field">Link video<input type="text" name="url" required placeholder="https://"></label><label class="field">Đặt tên<input type="text" name="name" placeholder="Để trống: AI đặt"></label>
@@ -90,10 +93,11 @@ export async function viewBank() {
       e.preventDefault();
       const f = new FormData(e.target), b = $("button", e.target);
       b.disabled = true; b.innerHTML = `${icon("i-loader", "spin")}Đang xem video`;
-      try { const s = await api("/api/styles/clone", { method: "POST", body: { url: f.get("url"), name: f.get("name") } }); toast(`Đã có phong cách ${s.name}`); await catalog(true); st.tab = "style"; st.sel = s.id; segPick($(".bank-bar .seg"), "data-tab", "style"); draw(); }
+      try { const s = await api("/api/styles/clone", { method: "POST", body: { url: f.get("url"), name: f.get("name") } }); toast(`Đã có phong cách ${s.name}`); await catalog(true); st.tab = "style"; st.sel = s.id; st.page = 99; segPick($(".bank-bar .seg"), "data-tab", "style"); draw(); }
       catch (x) { toast(x.message, true); b.disabled = false; b.innerHTML = `${icon("i-sparkles")}Học phong cách`; }
     };
   };
   draw();
+  onFit(draw);
   placeThumbs();
 }

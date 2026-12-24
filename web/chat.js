@@ -1,5 +1,5 @@
 // The conversation with Claude Code on this machine: one panel, used beside a clip and on its own page.
-import { $, $$, api, esc, head, icon, paint, toast } from "./app.js";
+import { $, $$, api, esc, head, icon, paint, toast, rowsFit, pager, pagesOf, onFit } from "./app.js";
 
 // ---------- one socket for everything the server announces ----------
 const bus = new EventTarget();
@@ -103,9 +103,18 @@ export async function viewChat(id = "") {
   off?.abort(); off = new AbortController();
   const list = await api("/api/chats");
   paint(`${head("Trò chuyện", "", `<a class="btn" href="#/chat">${icon("i-plus")}Cuộc mới</a>`)}<div class="chat-page${list.length ? "" : " solo"}">
-    <nav class="past scroll">${list.map((c) => `<a href="#/chat/${c.id}" class="${c.id === id ? "on" : ""}">${icon(c.clip_id ? "i-film" : "i-chat", "sm")}<span>${esc(c.title)}</span><button data-x="${c.id}" title="Xoá">${icon("i-x", "sm")}</button></a>`).join("")}</nav>
+    <aside class="past-col"><nav class="past" id="past"></nav><nav class="pager" id="pages"></nav></aside>
     <section class="glass" id="talk"></section></div>`);
-  $$("[data-x]").forEach((b) => (b.onclick = async (e) => { e.preventDefault(); e.stopPropagation(); await api(`/api/chats/${b.dataset.x}`, { method: "DELETE" }); b.dataset.x === id ? (location.hash = "#/chat") : b.closest("a").remove(); }));
+  let page = 1 + Math.floor(Math.max(0, list.findIndex((c) => c.id === id)) / rowsFit($("#past"), 40, 2));
+  const past = () => {
+    const size = rowsFit($("#past"), 40, 2), pages = pagesOf(list.length, size);
+    page = Math.min(page, pages);
+    $("#past").innerHTML = list.slice((page - 1) * size, page * size).map((c) => `<a href="#/chat/${c.id}" class="${c.id === id ? "on" : ""}">${icon(c.clip_id ? "i-film" : "i-chat", "sm")}<span>${esc(c.title)}</span><button data-x="${c.id}" title="Xoá">${icon("i-x", "sm")}</button></a>`).join("");
+    pager($("#pages"), page, pages, (n) => { page = n; past(); });
+    $$("[data-x]").forEach((b) => (b.onclick = async (e) => { e.preventDefault(); e.stopPropagation(); await api(`/api/chats/${b.dataset.x}`, { method: "DELETE" }); if (b.dataset.x === id) return (location.hash = "#/chat"); list.splice(list.findIndex((c) => c.id === b.dataset.x), 1); past(); }));
+  };
+  past();
+  onFit(past);
   const first = sessionStorage.getItem("firstWords"); sessionStorage.removeItem("firstWords");
   const chat = new Chat($("#talk"), { id, signal: off.signal, onNew: (n) => history.replaceState(null, "", `#/chat/${n}`),
     ideas: ["Clip nào điểm cao nhất tuần này?", "Hàng đợi đang làm tới đâu?", "Tìm các clip nói về xe tăng", "Gợi ý phong cách cho podcast kinh doanh"] });

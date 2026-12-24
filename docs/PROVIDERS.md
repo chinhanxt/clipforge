@@ -11,11 +11,18 @@ Mỗi việc nối với một AI ở trang **Cắm AI**. Một AI hỏng (hết
 | `voiceover` | Viết lời đọc cho clip không có lời |
 | `chat` | Trợ lý trong Phòng dựng, chỉ chạy bằng Claude |
 
-| AI | Cần gì |
+## Nhiều tài khoản
+
+Trang **Tài khoản** giữ bao nhiêu tài khoản cho mỗi AI cũng được. Bấm vào tài khoản muốn dùng, bấm **Kiểm tra** để xem còn chạy không.
+
+| AI | Thêm tài khoản |
 |---|---|
-| Claude, Codex, Gemini, Grok | Lệnh của hãng đã cài và đã đăng nhập trên máy. ClipForge không giữ mật khẩu |
-| agy | Tài khoản thêm ở trang Tài khoản |
-| API kiểu OpenAI | Địa chỉ, tên mô hình, khoá. Dùng được với Ollama, LM Studio, OpenRouter… Khoá nằm ở `data/secrets/`, không vào git |
+| Claude, Gemini | Đăng nhập trên trang của hãng rồi dán mã, hoặc khoá API |
+| Codex, Grok | Nhập mã hiện trên màn hình vào trang của hãng, hoặc khoá API |
+| Antigravity | Đăng nhập Google rồi dán địa chỉ trang cuối. Mọi tài khoản dùng chung |
+| Máy chủ riêng | Địa chỉ, model, khoá. Dùng được với Ollama, LM Studio, OpenRouter… |
+
+ClipForge gọi chính lệnh đăng nhập của từng hãng, mỗi tài khoản một thư mục trong `data/secrets/ai/`, không vào git, không đụng tài khoản đang dùng trên máy và không thấy mật khẩu.
 
 AI yếu vẫn làm được vì mọi câu trả lời đều qua kiểm: đúng dạng, đủ ngắn, số phải có trong lời nói. Sai thì trả lại kèm lỗi một lần, vẫn sai thì dùng bản dựng mặc định.
 

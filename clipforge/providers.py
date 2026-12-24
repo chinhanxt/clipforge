@@ -1,6 +1,6 @@
 """Plug-in AI. A provider turns a prompt into text; ClipForge checks the answer, so any model can be swapped in.
 
-Built in: Claude Code, Codex, Gemini CLI, Grok and agy as they are signed in on this machine, plus any OpenAI-compatible
+Built in: Claude Code, Codex, Gemini CLI, Grok and Antigravity, each with as many accounts as you like (logins.py), plus any OpenAI-compatible
 server (Ollama, LM Studio, OpenRouter, OpenAI ...). Each job in ClipForge ("rank", "direct", ...) is wired to one of
 them in data/settings.json; when one fails or runs out of quota the next in "fallback" takes over.
 
@@ -17,10 +17,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .config import CLAUDE_BIN, CLAUDE_MODEL, LLM, SECRETS, SETTINGS
+from . import logins
+from .config import CLAUDE_BIN, CLAUDE_MODEL, LLM, SETTINGS
 
-KEYS = SECRETS / "providers.json"
-PROFILES = Path(os.environ.get("CLIPFORGE_CLAUDE_PROFILES", Path.home() / ".claude_profiles"))
 TASKS = {
     "rank": ("Chọn khoảnh khắc", "Đọc lời thoại, chấm điểm và chọn đoạn hay"),
     "copy": ("Viết tiêu đề", "Tiêu đề, câu mở đầu, caption, hashtag"),
@@ -53,19 +52,6 @@ def save(**changes):
         tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(SETTINGS)
     return cur
-
-
-def _keys():
-    try:
-        return json.loads(KEYS.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-def save_key(pid, key):
-    k = {**_keys(), pid: key}
-    KEYS.touch(mode=0o600)
-    KEYS.write_text(json.dumps({a: b for a, b in k.items() if b}), encoding="utf-8")
 
 
 def conf(pid):
@@ -110,19 +96,24 @@ def plain(text, name=""):
     return f"{name}: {' '.join(text.split())[-240:]}"
 
 
-def claude_env(profile=None):
-    """Environment for a Claude run that does not inherit the caller's session; profile = folder in ~/.claude_profiles."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
-    prof = conf("claude").get("profile") if profile is None else profile
-    if prof and (PROFILES / prof).is_dir():
-        env["CLAUDE_CONFIG_DIR"] = str(PROFILES / prof)
-    elif os.environ.get("CLAUDE_CONFIG_DIR"):
-        env["CLAUDE_CONFIG_DIR"] = os.environ["CLAUDE_CONFIG_DIR"]
-    return env
+def active(pid):
+    """The account of an AI that ClipForge works with."""
+    c = conf(pid)
+    aid = c.get("account", "@" + c["profile"] if c.get("profile") else "")
+    have = [a["id"] for a in logins.accounts(pid)]
+    if aid in have or "" in have:
+        return aid if aid in have else ""
+    return next((a for a in have if a.startswith("a_")), "")     # a profile found on this machine is only used once it is picked
 
 
-def claude_profiles():
-    return sorted(p.name for p in PROFILES.iterdir() if (p / ".credentials.json").exists()) if PROFILES.is_dir() else []
+def use(pid, aid):
+    if aid not in [a["id"] for a in logins.accounts(pid)]:
+        raise ProviderError("Không có tài khoản này")
+    save(providers={pid: {**conf(pid), "account": aid}})
+
+
+def claude_env(account=None):
+    return logins.env("claude", active("claude") if account is None else account)
 
 
 # ---------- Claude quota ----------
@@ -147,24 +138,30 @@ def read_quota(text):
     return out
 
 
+def usage(account=None):
+    """The quota of one Claude account, asked from its CLI (costs nothing)."""
+    text = cli([CLAUDE_BIN, "-p", "/usage", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""], "", claude_env(account), tempfile.gettempdir(), 40, "Claude")
+    return read_quota(text) or {"error": "Tài khoản này chưa đăng nhập hoặc không phải gói thuê bao"}
+
+
 def quota(refresh=False):
-    """How much of the Claude plan ClipForge runs on is used. Asks the CLI (costs no quota) in the background, at most every 3 minutes."""
-    prof = conf("claude").get("profile") or ""
+    """How much of the Claude plan ClipForge runs on is used. Asked in the background, at most every 3 minutes."""
+    acc = active("claude")
 
     def go():
         try:
-            text = cli([CLAUDE_BIN, "-p", "/usage", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""], "", claude_env(), tempfile.gettempdir(), 40, "Claude")
-            data = read_quota(text) or {"error": "Claude trên máy chưa đăng nhập gói thuê bao"}
+            data = usage(acc)
         except ProviderError as e:
             data = {"error": str(e)[:160]}
         _quota.update(at=time.time(), data=data, busy=False)
 
     with _lock:
-        old = _quota["for"] != prof
+        old = _quota["for"] != acc
         if not _quota["busy"] and (old or time.time() - _quota["at"] > (5 if refresh else QUOTA_EVERY)):
-            _quota.update(busy=True, data={} if old else _quota["data"], **{"for": prof})
+            _quota.update(busy=True, data={} if old else _quota["data"], **{"for": acc})
             threading.Thread(target=go, daemon=True).start()
-        return {**_quota["data"], "profile": prof, "loading": _quota["busy"]}
+        busy, data = _quota["busy"], _quota["data"]
+    return {**data, "account": next((a["name"] for a in logins.accounts("claude") if a["id"] == acc), ""), "loading": busy}
 
 
 # ---------- providers ----------
@@ -173,7 +170,7 @@ SYSTEM = "You do one small writing task for a video editor and answer with a sin
 
 def _claude(prompt, model, c, timeout):
     out = cli([CLAUDE_BIN, "-p", "--model", model or CLAUDE_MODEL, "--output-format", "json", "--tools", "", "--strict-mcp-config", "--setting-sources", "",
-               "--disable-slash-commands", "--no-session-persistence", "--system-prompt", SYSTEM], prompt, claude_env(), tempfile.gettempdir(), timeout, "Claude")
+               "--disable-slash-commands", "--no-session-persistence", "--system-prompt", SYSTEM], prompt, claude_env(c.get("account")), tempfile.gettempdir(), timeout, "Claude")
     try:
         d = json.loads(out)
     except ValueError:
@@ -187,18 +184,18 @@ def _codex(prompt, model, c, timeout):
     with tempfile.TemporaryDirectory(prefix="cfcodex-") as d:
         last = Path(d) / "answer.txt"
         cli(["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "-C", d, "-o", str(last), *(["-m", model] if model else []), "-"],
-            SYSTEM + "\n\n" + prompt, None, d, timeout, "Codex")
+            SYSTEM + "\n\n" + prompt, logins.env("codex", c["account"]), d, timeout, "Codex")
         return last.read_text(encoding="utf-8") if last.exists() else ""
 
 
 def _gemini(prompt, model, c, timeout):
     with tempfile.TemporaryDirectory(prefix="cfgem-") as d:
-        return cli(["gemini", "--skip-trust", "--approval-mode", "plan", *(["-m", model] if model else []), "-p", SYSTEM], prompt, {**os.environ, "BROWSER": "/bin/false"}, d, timeout, "Gemini")
+        return cli(["gemini", "--skip-trust", "--approval-mode", "plan", *(["-m", model] if model else []), "-p", SYSTEM], prompt, {**logins.env("gemini", c["account"]), "BROWSER": "/bin/false"}, d, timeout, "Gemini")
 
 
 def _grok(prompt, model, c, timeout):
     with tempfile.TemporaryDirectory(prefix="cfgrok-") as d:
-        return cli(["grok", *(["-m", model] if model else []), "-p", SYSTEM + "\n\n" + prompt], None, {**os.environ, "BROWSER": "/bin/false"}, d, timeout, "Grok")
+        return cli(["grok", *(["-m", model] if model else []), "-p", SYSTEM + "\n\n" + prompt], None, {**logins.env("grok", c["account"]), "BROWSER": "/bin/false"}, d, timeout, "Grok")
 
 
 def _agy(prompt, model, c, timeout):
@@ -210,11 +207,12 @@ def _agy(prompt, model, c, timeout):
 
 
 def _openai(prompt, model, c, timeout):
-    base = (c.get("base_url") or "http://127.0.0.1:11434/v1").rstrip("/")
-    if not model:
-        raise ProviderError("Chưa chọn model cho máy chủ OpenAI-compatible")
+    m = logins.meta("openai", c["account"])
+    if not m:
+        raise ProviderError("Chưa thêm máy chủ AI nào")
+    base, model, key = m["base_url"], model or m["model"], logins.key_of("openai", c["account"])
     body = {"model": model, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}
-    req = urllib.request.Request(base + "/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json", **({"Authorization": f"Bearer {_keys()['openai']}"} if _keys().get("openai") else {})})
+    req = urllib.request.Request(base + "/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json", **({"Authorization": f"Bearer {key}"} if key else {})})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)["choices"][0]["message"]["content"]
@@ -229,29 +227,54 @@ PROVIDERS = {
     "codex": {"name": "Codex", "ask": _codex, "bin": "codex", "models": []},
     "gemini": {"name": "Gemini", "ask": _gemini, "bin": "gemini", "models": []},
     "grok": {"name": "Grok", "ask": _grok, "bin": "grok", "models": []},
-    "agy": {"name": "agy", "ask": _agy, "bin": "agy", "models": []},
+    "agy": {"name": "Antigravity", "ask": _agy, "bin": "agy", "models": []},
     "openai": {"name": "Máy chủ riêng", "ask": _openai, "bin": None, "models": []},
 }
 
 
-def ask(pid, model, prompt, timeout=300):
-    return PROVIDERS[pid]["ask"](prompt, model, conf(pid), timeout)
+def ask(pid, model, prompt, timeout=300, account=None):
+    c = {**conf(pid), "account": active(pid) if account is None else account}
+    return PROVIDERS[pid]["ask"](prompt, model, c, timeout)
+
+
+def _accounts(pid):
+    if pid != "agy":
+        now = active(pid)
+        return [{**a, "on": a["id"] == now} for a in logins.accounts(pid)]
+    from . import ai_accounts  # noqa: PLC0415
+    return [{"id": a["email"], "name": a["email"], "note": "Phiên Antigravity trên máy" if a["kind"] == "agy_login" else "Đăng nhập tại ClipForge", "mine": True, "on": True} for a in ai_accounts.accounts()]
+
+
+def current(pid):
+    return next((a for a in _accounts(pid) if a["on"]), None)
 
 
 def status():
-    """For the AI page: what is installed, how it is wired."""
-    s = settings()
-    out = []
+    """For the AI and account pages: what is installed, who is signed in, how it is wired."""
+    s, out = settings(), []
     for pid, p in PROVIDERS.items():
-        c = conf(pid)
-        out.append({"id": pid, "name": p["name"], "models": p["models"], "model": c.get("model", ""), "ready": bool(p["bin"] and shutil.which(p["bin"])) or pid == "openai" and bool(c.get("model")),
-                    "chat": bool(p.get("chat")), **({"base_url": c.get("base_url", "http://127.0.0.1:11434/v1"), "has_key": bool(_keys().get("openai"))} if pid == "openai" else {}),
-                    **({"profiles": claude_profiles(), "profile": c.get("profile", "")} if pid == "claude" else {})})
+        there, acc = not p["bin"] or bool(shutil.which(p["bin"])), _accounts(pid)
+        out.append({"id": pid, "name": p["name"], "models": p["models"], "model": conf(pid).get("model", ""), "installed": there, "ready": there and any(a["on"] for a in acc), "chat": bool(p.get("chat")), "accounts": acc,
+                    "login": pid in logins.KINDS or pid == "agy", "key": pid in logins.KINDS or pid == "openai", "keys": logins.KINDS.get(pid, {}).get("keys", "")})
     return {"providers": out, "tasks": [{"id": t, "name": n, "what": w, "provider": route(t)[0], "model": route(t)[1]} for t, (n, w) in TASKS.items()], "fallback": s.get("fallback", [])}
 
 
-def test(pid):
-    import time
+def _left(q, one, two):
+    return " · ".join(f"còn {q[k]}% {n}" for k, n in (one, two) if k in q)
+
+
+def check(pid, account=None):
+    """Is this account usable? Claude and Antigravity answer with their quota, the others with a one-word question."""
+    if pid == "claude" and not logins.key_of(pid, active(pid) if account is None else account):
+        q = usage(account)
+        if q.get("error"):
+            raise ProviderError(q["error"])
+        text = _left({k: 100 - v["used"] for k, v in q.items()}, ("session", "phiên"), ("week", "tuần"))
+        return {"ok": True, "note": text[:1].upper() + text[1:]}
+    if pid == "agy" and account:
+        from . import ai_accounts  # noqa: PLC0415
+        text = _left({k: round(v or 0) for k, v in ai_accounts.quota(account).items()}, ("gemini_5h", "5 giờ"), ("gemini_weekly", "tuần"))
+        return {"ok": bool(text), "note": text[:1].upper() + text[1:], "error": "Không đọc được hạn mức"}
     t = time.time()
-    text = ask(pid, conf(pid).get("model") or "", 'Answer exactly {"ok": true}', 90)
-    return {"ok": "ok" in text, "seconds": round(time.time() - t, 1)}
+    text = ask(pid, conf(pid).get("model") or "", 'Answer exactly {"ok": true}', 90, account)
+    return {"ok": "ok" in text, "note": f"Chạy tốt, {time.time() - t:.0f} giây", "error": "Trả lời sai"}

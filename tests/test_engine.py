@@ -211,3 +211,41 @@ def test_claude_quota_is_read_from_the_cli():
     assert providers.read_quota(t) == {"session": {"used": 13, "resets": "13:20 ngày 24/12"}, "week": {"used": 2, "resets": "06:00 ngày 30/12"}}
     assert "session" not in providers.read_quota("Current week (all models): 96% used · resets Dec 28, 2pm (x)")
     assert providers.read_quota("Estimated cost: $0") == {}
+
+
+def test_lists_come_in_pages():
+    from clipforge import app
+    for i in range(7):
+        db.insert("jobs", id=f"pj{i}", title=f"v{i}", mode="auto" if i else "podcast", status="done", options={}, created=i)
+        db.insert("clips", id=f"pc{i}", job_id=f"pj{i}", idx=1, start=0, end=9, title=f"c{i}", score=50 + i, status="ready")
+    a, b, last = (app.list_clips(page=p, size=3) for p in (1, 2, 99))
+    assert [c["id"] for c in a["items"]] == ["pc6", "pc5", "pc4"] and [c["id"] for c in b["items"]] == ["pc3", "pc2", "pc1"]
+    assert a["total"] == 7 and last["page"] == 3 and len(last["items"]) == 1 and a["modes"] == {"auto": 6, "podcast": 1}
+    assert app.list_clips(mode="podcast")["total"] == 1 and {c["id"] for c in app.list_clips(ids="pc1,pc2")} == {"pc1", "pc2"}
+    assert app.list_jobs(page=1, size=2)["total"] == 7 and app.list_jobs(page=1, size=2)["items"][0]["clips"] == 1
+
+
+def test_every_ai_keeps_several_accounts(tmp_path, monkeypatch):
+    from clipforge import logins
+    monkeypatch.setattr(logins, "ROOT", tmp_path / "ai")
+    for k in logins.KINDS.values():
+        monkeypatch.setitem(k, "machine", tmp_path / "machine")
+        monkeypatch.setitem(k, "found", tmp_path / "found")
+    (tmp_path / "found/work").mkdir(parents=True)
+    (tmp_path / "found/work/.credentials.json").write_text("{}")
+    assert [a["id"] for a in logins.accounts("claude")] == ["@work"] and providers.current("claude") is None      # never taken without asking
+    a, b = logins.add_key("gemini", "k" * 20), logins.add_key("gemini", "z" * 20, "Dự phòng")
+    assert providers.active("gemini") == a
+    providers.use("gemini", b)
+    e = logins.env("gemini", b)
+    assert providers.active("gemini") == b and e["GEMINI_API_KEY"] == "z" * 20 and e["GEMINI_CLI_HOME"].endswith(b)
+    assert (tmp_path / "ai/gemini" / b / "key").stat().st_mode & 0o77 == 0
+    logins.remove("gemini", b)
+    assert providers.active("gemini") == a
+    for bad in ("@work", "", "a_../../..", "@../x"):
+        with pytest.raises(logins.LoginError):
+            logins.remove("claude", bad)
+    with pytest.raises(logins.LoginError):
+        logins.add_key("grok", "short")
+    s = logins.add_key("openai", "", "", "http://127.0.0.1:11434/v1", "qwen3:14b")
+    assert logins.meta("openai", s)["model"] == "qwen3:14b"

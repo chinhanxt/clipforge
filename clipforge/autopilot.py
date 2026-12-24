@@ -65,7 +65,7 @@ def note(text, job=""):
 
 def status():
     s = load()
-    return {**{k: s[k] for k in SETTINGS_KEYS}, "log": s["log"][:20], "today": _today(), "doing": now["doing"], "styles": ranking(s)}
+    return {**{k: s[k] for k in SETTINGS_KEYS}, "log": s["log"], "today": _today(), "doing": now["doing"], "styles": ranking(s)}
 
 
 def _today():

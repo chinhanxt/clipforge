@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisco
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import autopilot, chat, db, providers, studio, tools
+from . import ai_accounts, autopilot, chat, db, logins, providers, studio, tools
 from .config import DATA, HOST
 from .edit import clone, project, sfx
 
@@ -150,7 +150,7 @@ async def upload(req: Request, name: str = "video.mp4"):
 # ---------- chat ----------
 @r.get("/api/chats")
 def chats(clip: str = ""):
-    return db.query("SELECT * FROM chats WHERE (?='' OR clip_id=?) AND title<>'' ORDER BY updated DESC LIMIT 60", (clip, clip))
+    return db.query("SELECT * FROM chats WHERE (?='' OR clip_id=?) AND title<>'' ORDER BY updated DESC LIMIT 500", (clip, clip))
 
 
 class ChatIn(BaseModel):
@@ -284,21 +284,14 @@ def prov_route(x: RouteIn):
 
 
 class ProvIn(BaseModel):
-    model: Optional[str] = None
-    profile: Optional[str] = None
-    base_url: Optional[str] = None
-    key: Optional[str] = None
+    model: str = ""
 
 
 @r.post("/api/providers/{pid}")
 def prov_set(pid: str, x: ProvIn):
     if pid not in providers.PROVIDERS:
         raise HTTPException(404)
-    if x.key is not None:
-        providers.save_key(pid, x.key.strip())
-    ch = {k: v for k, v in x.model_dump(exclude={"key"}).items() if v is not None}
-    if ch:
-        providers.save(providers={pid: {**providers.conf(pid), **ch}})
+    providers.save(providers={pid: {**providers.conf(pid), "model": x.model.strip()}})
     return providers.status()
 
 
@@ -312,12 +305,104 @@ def prov_fallback(x: FallbackIn):
     return providers.status()
 
 
-@r.post("/api/providers/{pid}/test")
-def prov_test(pid: str):
+# ---------- AI accounts ----------
+AI_ERRORS = (logins.LoginError, providers.ProviderError, ai_accounts.AccountError)
+
+
+def ai(f, *a, **k):
     try:
-        return providers.test(pid)
-    except providers.ProviderError as e:
+        return f(*a, **k)
+    except AI_ERRORS as e:
+        raise HTTPException(400, str(e)[:240]) from e
+
+
+class AccountIn(BaseModel):
+    account: Optional[str] = None
+
+
+class KeyIn(BaseModel):
+    key: str = ""
+    name: str = ""
+    base_url: str = ""
+    model: str = ""
+
+
+class CodeIn(BaseModel):
+    code: str
+
+
+@r.post("/api/providers/{pid}/test")
+def prov_test(pid: str, x: AccountIn = AccountIn()):
+    if pid not in providers.PROVIDERS:
+        raise HTTPException(404)
+    try:
+        return providers.check(pid, x.account)
+    except AI_ERRORS as e:
         return {"ok": False, "error": str(e)}
+
+
+@r.post("/api/providers/{pid}/use")
+def prov_use(pid: str, x: AccountIn):
+    ai(providers.use, pid, x.account or "")
+    return providers.status()
+
+
+@r.post("/api/providers/{pid}/key")
+def prov_key(pid: str, x: KeyIn):
+    was = providers.current(pid)
+    aid = ai(logins.add_key, pid, x.key, x.name, x.base_url, x.model)
+    if not was:
+        providers.use(pid, aid)
+    return providers.status()
+
+
+@r.post("/api/providers/{pid}/login")
+def prov_login(pid: str):
+    if pid == "agy":                                              # Google's page hands the code to an address the owner copies back
+        g = ai(ai_accounts.start_login)
+        return {"id": "agy-" + g["state"], "provider": pid, "state": "waiting", "url": g["url"], "code": "", "paste": True, "error": "", "account": ""}
+    return ai(logins.start, pid).view()
+
+
+@r.get("/api/logins/{lid}")
+def login_view(lid: str):
+    return ai(logins.get, lid).view()
+
+
+@r.post("/api/logins/{lid}")
+def login_code(lid: str, x: CodeIn):
+    if lid.startswith("agy-"):
+        return {"id": lid, "provider": "agy", "state": "ok", "account": ai(ai_accounts.finish_login, x.code, lid[4:])}
+    it = ai(logins.get, lid)
+    ai(it.paste, x.code)
+    return it.view()
+
+
+@r.delete("/api/logins/{lid}")
+def login_stop(lid: str):
+    logins.cancel(lid)
+    return {"ok": True}
+
+
+@r.post("/api/logins/{lid}/keep")
+def login_keep(lid: str):
+    """After a finished sign-in: drop the older login of the same person, start using the account if it is the only one."""
+    it = ai(logins.get, lid)
+    if it.state != "ok":
+        raise HTTPException(400, "Chưa đăng nhập xong")
+    was = providers.current(it.pid)
+    if it.replaced:
+        ai(logins.remove, it.pid, it.replaced)
+    if not was or was["id"] in (it.replaced or None, it.dir.name):
+        providers.use(it.pid, it.dir.name)
+    logins.cancel(lid)
+    return providers.status()
+
+
+@r.delete("/api/providers/{pid}/accounts/{aid}")
+def prov_forget(pid: str, aid: str):
+    ai(ai_accounts.remove, aid) if pid == "agy" else ai(logins.remove, pid, aid)
+    return providers.status()
 
 
 # ---------- autopilot, styles ----------

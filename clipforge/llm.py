@@ -114,10 +114,10 @@ def agy_ask(prompt, timeout, model=""):
         if out.exists():
             return out.read_text(encoding="utf-8", errors="replace")
         if r.returncode != 0 and not r.stdout.strip():
-            raise LLMError((r.stderr or "agy failed")[-400:])
+            raise LLMError((r.stderr or "Antigravity không chạy")[-400:])
         return r.stdout
     except subprocess.TimeoutExpired as e:
-        raise LLMError(f"agy timeout after {timeout}s") from e
+        raise LLMError(f"Antigravity không trả lời sau {timeout} giây") from e
     finally:
         _purge(work)
         shutil.rmtree(work, ignore_errors=True)

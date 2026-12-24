@@ -86,7 +86,7 @@ def pin_agy_login(email):
     """Use agy's own sign-in for ClipForge, but only while agy is signed in as `email`."""
     cur = agy_login()
     if not cur or cur["email"] != email:
-        raise AccountError(f"agy đang đăng nhập {cur['email'] if cur else 'không ai'}, không phải {email}")
+        raise AccountError(f"Antigravity đang đăng nhập {cur['email'] if cur else 'không ai'}, không phải {email}")
     with _lock:
         accs = [a for a in _load() if a.get("email") != email]
         accs.append({"id": email, "email": email, "kind": "agy_login", "addedAt": int(time.time() * 1000)})
@@ -137,12 +137,22 @@ def finish_login(pasted, state=None):
         accs = [a for a in _load() if a.get("email") != email]
         accs.append({"id": email, "email": email, "refreshToken": data["refresh_token"], "addedAt": int(time.time() * 1000)})
         _save(accs)
+    _restart_proxy()
     return email
 
 
 def remove(email):
     with _lock:
         _save([a for a in _load() if a.get("email") != email])
+    _restart_proxy()
+
+
+def _restart_proxy():
+    """The proxy reads its accounts once: stop it, the next call starts one that knows the new list."""
+    old, _proxy["server"] = _proxy["server"], None
+    if old:
+        old.shutdown()
+        old.server_close()
 
 
 def quota(email):
@@ -154,7 +164,7 @@ def quota(email):
     if acc.get("kind") == "agy_login":
         cur = agy_login()
         if not cur or cur["email"] != email:
-            raise AccountError("agy không còn đăng nhập tài khoản này")
+            raise AccountError("Antigravity không còn đăng nhập tài khoản này")
         tok = cur["access_token"]
     else:
         tok = sw.refresh_google_token(acc["refreshToken"]).get("access_token")
@@ -170,17 +180,17 @@ def agy_env():
         return {"CLOUD_CODE_URL": proxy_url()}
     pinned = [a["email"] for a in accs if a.get("kind") == "agy_login"]
     if not pinned:
-        raise AccountError("ClipForge chưa có tài khoản AI (agy). Thêm ở trang Tài khoản.")
+        raise AccountError("ClipForge chưa có tài khoản AI (Antigravity). Thêm ở trang Tài khoản.")
     cur = agy_login()
     if not cur or cur["email"] not in pinned:
-        raise AccountError(f"agy đang đăng nhập {cur['email'] if cur else 'không ai'}, ClipForge chỉ chạy bằng {', '.join(pinned)}")
+        raise AccountError(f"Antigravity đang đăng nhập {cur['email'] if cur else 'không ai'}, ClipForge chỉ chạy bằng {', '.join(pinned)}")
     return {}
 
 
 def proxy_url():
     """Starts (once) and returns the ClipForge agy proxy for OAuth-added accounts."""
     if not any(a.get("kind", "oauth") == "oauth" for a in _load()):
-        raise AccountError("ClipForge chưa có tài khoản AI (agy). Thêm ở trang Tài khoản.")
+        raise AccountError("ClipForge chưa có tài khoản AI (Antigravity). Thêm ở trang Tài khoản.")
     url = f"http://127.0.0.1:{AGY_PROXY_PORT}"
     with _lock:
         with socket.socket() as s:

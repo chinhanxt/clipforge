@@ -5,7 +5,7 @@ Biến video dài thành clip dọc đã dựng hoàn chỉnh. **Mẫu làm ph�
 - **116 mẫu, 12 phong cách**: tiêu đề, phụ đề, đồ hoạ, khung, chuyển cảnh, 55 hiệu ứng. Mỗi mẫu là một thư mục `block.json` + `block.js`.
 - **Phòng dựng trên web**: xem trước 60 hình/giây đúng như bản xuất, cắt bằng cách bôi chữ, kéo thả, hoàn tác, lưu từng phiên bản.
 - **Trò chuyện với Claude** đã đăng nhập sẵn trên máy: nhờ sửa clip bằng lời, Claude tự xem khung hình và kiểm lại. Việc đăng bài luôn hỏi trước.
-- **Cắm rút AI**: mỗi việc (chọn đoạn, đạo diễn, viết chữ, dịch…) nối vào Claude, Codex, Gemini, Grok, agy hoặc API kiểu OpenAI; hỏng thì tự chuyển cái kế.
+- **Cắm rút AI**: mỗi việc (chọn đoạn, đạo diễn, viết chữ, dịch…) nối vào Claude, Codex, Gemini, Grok, Antigravity hoặc API kiểu OpenAI; hỏng thì tự chuyển cái kế.
 - **Autopilot**: theo dõi kênh nguồn, tự cắt, tự dựng, tự kiểm, giữ lại / gửi Drive / xếp lịch đăng.
 - **Học phong cách** từ một video bất kỳ thành phong cách mới dùng lại được.
 
