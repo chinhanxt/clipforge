@@ -78,10 +78,10 @@ Pick clips, a day and a gap. See the week before you commit. Nothing is posted w
 
 ## Quick start
 
-| Needed | |
+| You need | |
 |---|---|
-| Linux, Python 3.12, FFmpeg, Node 22+, Google Chrome | |
-| One AI | [Claude Code](https://claude.com/claude-code) signed in is the default. Others are added on the Accounts page |
+| System | Linux with Python 3.12, FFmpeg, Node 22+ and Google Chrome |
+| An AI | [Claude Code](https://claude.com/claude-code) signed in is the default. Others are added on the Accounts page |
 | NVIDIA card | Optional. Transcription, cut-outs and export are much faster with one |
 
 ```bash
@@ -97,16 +97,16 @@ Paste a link or drop a file, choose a style or leave it to the AI, press **Tạo
 
 ```mermaid
 flowchart LR
-  V[Video] --> T[Transcribe<br>measure]
-  T --> R[Pick moments<br><i>AI</i>]
-  R --> D[Direct<br><i>AI fills templates</i>]
+  V[Video] --> T[Transcribe and measure]
+  T --> R[AI picks moments]
+  R --> D[AI fills templates]
   D --> E[(edit.json)]
   W[Studio] <--> E
   C[Chat] <--> E
   M[MCP] <--> E
-  E --> K[Compile<br>deterministic]
-  K --> P[Live preview<br>WebGL]
-  K --> X[MP4]
+  E --> K[Compile]
+  K --> P[Live preview]
+  K --> X[MP4 export]
 ```
 
 - **One file is the truth.** The studio, the chat and MCP all change the same `edit.json` through the same operations. Each save is a version.

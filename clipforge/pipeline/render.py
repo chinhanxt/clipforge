@@ -1,5 +1,6 @@
 """Vertical 1080x1920 clip: layout, burned word-by-word captions, hook box, -14 LUFS."""
 import re
+import shutil
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -388,6 +389,8 @@ def plan_layout(video, s0, e0, layout_tpl):
 
 
 def _encoders():
+    if not shutil.which("ffmpeg"):                          # `clipforge.sh doctor` says so; importing must still work
+        return False
     out = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
     return "h264_nvenc" in out
 
