@@ -10,5 +10,5 @@ export default ({html, css, lines, span}) => ({
     @keyframes shut{to{clip-path:inset(-5% -5% 105% -5%)}}
   `,
   html: p => { let i = 0; return html`<div class="b"><div class="o" data-fit=".42,1.05" data-box><div class="top num">${p.tag || ''}</div><div class="x dis">
-    ${lines(p.text, 4, 13).map(l => { const s = html`<div class="m">${span(l, i)}</div>`; i += l.length; return s; })}</div></div></div>`; },
+    ${lines(p.text, 4, 13).map(l => { const s = html`<div class="m" data-nowrap>${span(l, i)}</div>`; i += l.length; return s; })}</div></div></div>`; },
 });

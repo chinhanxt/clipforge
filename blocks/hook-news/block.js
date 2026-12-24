@@ -9,5 +9,5 @@ export default ({html, css, lines, span, plain}) => ({
     .sub{padding:.34em .8em .42em;background:#fff;color:#0b1b3a;font-size:calc(34px*var(--fit));font-weight:700;animation:wipe .4s .42s var(--io) backwards}
   `,
   html: p => { let i = 0; return html`<div class="b"><div class="o" data-fit=".42,1.05" data-box><div class="tag dis">${p.tag || 'Latest'}</div>
-    <div class="h dis">${lines(p.text, 3, 17).map(l => { const s = html`<div class="m">${span(l, i)}</div>`; i += l.length; return s; })}</div>${p.sub && html`<div class="sub">${plain(p.sub)}</div>`}</div></div>`; },
+    <div class="h dis">${lines(p.text, 3, 17).map(l => { const s = html`<div class="m" data-nowrap>${span(l, i)}</div>`; i += l.length; return s; })}</div>${p.sub && html`<div class="sub">${plain(p.sub)}</div>`}</div></div>`; },
 });

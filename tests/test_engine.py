@@ -249,3 +249,13 @@ def test_every_ai_keeps_several_accounts(tmp_path, monkeypatch):
         logins.add_key("grok", "short")
     s = logins.add_key("openai", "", "", "http://127.0.0.1:11434/v1", "qwen3:14b")
     assert logins.meta("openai", s)["model"] == "qwen3:14b"
+
+
+def test_one_line_titles_are_measured_when_they_are_cut_to_their_box():
+    """A line that hides its overflow must carry data-nowrap, or the fitting never sees that it is too long."""
+    import re
+    from clipforge.config import ROOT
+    for f in (ROOT / "blocks").glob("hook-*/block.js"):
+        s = f.read_text(encoding="utf-8")
+        for name in re.findall(r"\.(\w+)\{(?=[^}]*overflow:hidden)(?=[^}]*white-space:nowrap)", s):
+            assert re.search(rf'class="{name}"[^>]*data-nowrap', s), f"{f.parent.name}: .{name}"

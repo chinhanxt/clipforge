@@ -13,5 +13,5 @@ export default ({html, css, lines, span}) => ({
     .em>i{background:linear-gradient(95deg,var(--accent),#7df3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
   `,
   html: p => { let i = 0; return html`<div class="b"><div class="o" data-fit=".42,1.05" data-box>${p.tag && html`<div class="tag">${p.tag}</div>`}<div class="x dis">
-    ${lines(p.text, 4, 17).map(l => { const s = html`<div class="m">${span(l, i)}</div>`; i += l.length; return s; })}</div></div></div>`; },
+    ${lines(p.text, 4, 17).map(l => { const s = html`<div class="m" data-nowrap>${span(l, i)}</div>`; i += l.length; return s; })}</div></div></div>`; },
 });
