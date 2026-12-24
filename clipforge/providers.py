@@ -8,10 +8,12 @@ Adding one: a function ask(prompt, model, conf, timeout) -> str, registered in P
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import urllib.request
 from pathlib import Path
 
@@ -121,6 +123,48 @@ def claude_env(profile=None):
 
 def claude_profiles():
     return sorted(p.name for p in PROFILES.iterdir() if (p / ".credentials.json").exists()) if PROFILES.is_dir() else []
+
+
+# ---------- Claude quota ----------
+QUOTA_EVERY = 180
+_quota = {"at": 0.0, "for": None, "busy": False, "data": {}}
+
+
+def read_quota(text):
+    """What `claude -p /usage` prints -> {"session": {"used", "resets"}, "week": {...}}."""
+    out = {}
+    for name, key in (("Current session", "session"), ("Current week (all models)", "week")):
+        m = re.search(re.escape(name) + r":\s*(\d+)% used(?:.*?resets ([A-Z][a-z]{2}) (\d+)(?:, (\d+)(?::(\d+))?([ap]m))?)?", text)
+        if m:
+            used, mon, day, h, mi, half = m.groups()
+            when = ""
+            if mon:
+                months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+                when = f"{day}/{months.index(mon) + 1}"
+                if h:
+                    when = f"{int(h) % 12 + (12 if half == 'pm' else 0):02d}:{mi or '00'} ngày {when}"
+            out[key] = {"used": int(used), "resets": when}
+    return out
+
+
+def quota(refresh=False):
+    """How much of the Claude plan ClipForge runs on is used. Asks the CLI (costs no quota) in the background, at most every 3 minutes."""
+    prof = conf("claude").get("profile") or ""
+
+    def go():
+        try:
+            text = cli([CLAUDE_BIN, "-p", "/usage", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""], "", claude_env(), tempfile.gettempdir(), 40, "Claude")
+            data = read_quota(text) or {"error": "Claude trên máy chưa đăng nhập gói thuê bao"}
+        except ProviderError as e:
+            data = {"error": str(e)[:160]}
+        _quota.update(at=time.time(), data=data, busy=False)
+
+    with _lock:
+        old = _quota["for"] != prof
+        if not _quota["busy"] and (old or time.time() - _quota["at"] > (5 if refresh else QUOTA_EVERY)):
+            _quota.update(busy=True, data={} if old else _quota["data"], **{"for": prof})
+            threading.Thread(target=go, daemon=True).start()
+        return {**_quota["data"], "profile": prof, "loading": _quota["busy"]}
 
 
 # ---------- providers ----------

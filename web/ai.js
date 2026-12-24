@@ -6,7 +6,7 @@ import { listen } from "./chat.js";
 let off = null;
 export const leaveAI = () => { off?.abort(); off = null; };
 
-const HUE = { claude: "#ff9d6e", codex: "#ffffff", gemini: "#6ea8ff", grok: "#c9cbe0", agy: "#8b7bff", openai: "#2fe0b0" };
+const HUE = { claude: "#ff9d6e", codex: "#5b8cff", gemini: "#6ea8ff", grok: "#8fa3c8", agy: "#8b7bff", openai: "#2fe0b0" };
 export async function viewAI() {
   leaveAI(); off = new AbortController();
   paint(`${head("Cắm AI")}<div class="patch"><div class="skel" style="border-radius:22px"></div></div>`);
@@ -33,7 +33,7 @@ export async function viewAI() {
     const box = $("#patch").getBoundingClientRect(), from = mid($(".jack", n), box), id = n.dataset.task, t = d.tasks.find((x) => x.id === id);
     wires(id); n.setPointerCapture(e.pointerId); $("#patch").classList.add("pulling");
     const over = (m) => document.elementsFromPoint(m.clientX, m.clientY).map((x) => x.closest?.("[data-prov]")).find(Boolean);
-    const move = (m) => { $("#loose").setAttribute("d", curve(from, [m.clientX - box.left, m.clientY - box.top])); $("#loose").setAttribute("stroke", "#fff"); const o = over(m); $$("[data-prov]").forEach((x) => x.classList.toggle("aim", x === o)); };
+    const move = (m) => { $("#loose").setAttribute("d", curve(from, [m.clientX - box.left, m.clientY - box.top])); $("#loose").setAttribute("stroke", "currentColor"); const o = over(m); $$("[data-prov]").forEach((x) => x.classList.toggle("aim", x === o)); };
     move(e); n.onpointermove = move;
     n.onpointerup = async (m) => {
       n.onpointermove = n.onpointerup = null; $("#patch").classList.remove("pulling");

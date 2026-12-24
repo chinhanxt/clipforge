@@ -257,6 +257,11 @@ def mcp_get():
 
 
 # ---------- AI wiring ----------
+@r.get("/api/quota")
+def claude_quota(refresh: bool = False):
+    return providers.quota(refresh)
+
+
 @r.get("/api/providers")
 def prov():
     return providers.status()

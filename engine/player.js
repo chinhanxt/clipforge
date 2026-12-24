@@ -106,7 +106,7 @@ export class Picture {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     const fbo = (W, H) => { const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f, W, H}; };
-    this.vid = tex(); this.main = fbo(w, h); this.s1 = fbo(270, 480); this.s2 = fbo(270, 480); this.has = false;
+    this.newTex = tex; this.vid = this.live = tex(); this.kept = new Map(); this.main = fbo(w, h); this.s1 = fbo(270, 480); this.s2 = fbo(270, 480); this.has = false;
   }
   #run(pr, target, uni, textures) {
     const {gl} = this; uni.up = target ? -1 : 1; gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, target?.f || null); gl.viewport(0, 0, target?.W || this.w, target?.H || this.h);
@@ -115,9 +115,12 @@ export class Picture {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   grab(video) {
-    const {gl} = this;
-    if (video.readyState < 2 || video.complete === false) return;      // a <video>, or a still <img>
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vid); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); this.has = true;
+    const {gl} = this, still = video instanceof HTMLImageElement;
+    if (still ? !video.complete : video.readyState < 2) return;         // a <video>, or a still <img>
+    gl.activeTexture(gl.TEXTURE0);
+    if (still && this.kept.has(video)) { this.vid = this.kept.get(video); this.has = true; return; }      // a still is uploaded once
+    if (still) this.kept.set(video, this.vid = this.newTex()); else this.vid = this.live;
+    gl.bindTexture(gl.TEXTURE_2D, this.vid); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); this.has = true;
   }
   // stack: the proxy has the cut-out under the picture. ctx2 (person above the back layer) only when something is behind them.
   draw(pic, t, stack, ctx, ctx2) {
@@ -188,7 +191,7 @@ export class Player extends EventTarget {
     this.show(comp.poster);
   }
   show(t) { this.t = Math.min(t, this.dur - .02); this.paint(); }
-  run() { if (this.raf || !this.comp) return; const t0 = performance.now(); const f = n => { this.raf = requestAnimationFrame(f); this.show(((n - t0) / 1000) % this.dur); }; this.raf = requestAnimationFrame(f); }
+  run() { if (this.raf || !this.comp) return; const t0 = performance.now(); let last = 0; const f = n => { if (!this.host.isConnected) { this.raf = 0; return; } this.raf = requestAnimationFrame(f); if (n - last < 32) return; last = n; this.show(((n - t0) / 1000) % this.dur); }; this.raf = requestAnimationFrame(f); }
   halt() { cancelAnimationFrame(this.raf); this.raf = 0; if (this.comp) this.show(this.comp.poster); }
   seg(t) { let i = this.segs.length - 1; while (i > 0 && this.segs[i][2] > t + 1e-4) i--; return i; }
   source(t) { const [a, b, s] = this.segs[this.seg(t)]; return Math.min(b - .01, a + t - s); }

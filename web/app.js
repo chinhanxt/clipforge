@@ -188,6 +188,7 @@ const tplGet = (kind, id) => (TPL?.[kind] || []).find((t) => t.id === id);
 // drives karaoke / word-by-word captions in every visible preview
 let capTick = 0;
 setInterval(() => {
+  if (document.hidden) return;
   capTick++;
   $$(".cap-live").forEach((el) => {
     const spans = $$(".ln span", el), n = spans.length;
@@ -206,7 +207,7 @@ setInterval(() => {
 
 export function ring(score, cls = "") {
   const r = 17, len = +(2 * Math.PI * r).toFixed(1), v = Math.max(0, Math.min(100, score || 0));
-  const col = v >= 85 ? "var(--lime)" : v >= 70 ? "#9aa4ff" : "#ffffff";
+  const col = v >= 85 ? "var(--lime)" : v >= 70 ? "var(--tint)" : "var(--ink)";
   return `<div class="ring ${cls}"><svg viewBox="0 0 40 40"><circle class="bgc" cx="20" cy="20" r="${r}"/><circle class="fg" cx="20" cy="20" r="${r}" style="stroke:${col};--len:${len}" stroke-dasharray="${len}" stroke-dashoffset="${(len * (1 - v / 100)).toFixed(1)}"/></svg><b data-count="${v}">${v}</b></div>`;
 }
 
@@ -265,7 +266,7 @@ const savePicked = () => sessionStorage.setItem("picked", JSON.stringify([...pic
 let poller = null;
 export function poll(fn, ms = 3000) {
   clearInterval(poller);
-  poller = setInterval(fn, ms);
+  poller = setInterval(() => document.hidden || fn(), ms);
 }
 
 // ---------------- create ----------------
@@ -316,7 +317,7 @@ async function viewNew() {
   const use = sessionStorage.getItem("useStyle");
   if (use) { f.style = use; sessionStorage.removeItem("useStyle"); }
   if (!f.info) {
-    const fp = (cls, s) => `<div class="fp ${cls}"><div class="fp-in">${demoBox(`style/${s}`, "data-play")}</div></div>`;
+    const fp = (cls, s) => `<div class="fp ${cls}"><div class="fp-in">${demoBox(`style/${s}`, cls.length > 1 ? "" : "data-play")}</div></div>`;
     paint(`<section class="hero" id="hero">
       <div class="floaters" aria-hidden="true">${fp("l", "volt")}${fp("r", "talk")}${fp("l2", "ink")}${fp("r2", "aurora")}</div>
       <div class="hero-in">
@@ -548,7 +549,7 @@ async function viewQueue() {
 function clipThumb(c, i) {
   const ready = c.status === "ready";
   return `<article class="cc rise ${c.id === browser.sel ? "on" : ""}" style="--i:${i}" data-clip="${c.id}">
-    ${c.thumb_url ? `<img src="${c.thumb_url}" alt="" loading="lazy">` : `<div class="building">${c.status === "failed" ? `<span class="st bad">Dựng lỗi</span>` : `${icon("i-loader", "spin lg")}Đang dựng`}</div>`}
+    ${c.thumb_url ? `<img src="${c.thumb_url}" alt="" loading="lazy" decoding="async">` : `<div class="building">${c.status === "failed" ? `<span class="st bad">Dựng lỗi</span>` : `${icon("i-loader", "spin lg")}Đang dựng`}</div>`}
     <button class="pick ${picked.has(c.id) ? "on" : ""}" data-pick="${c.id}" title="Chọn để lên lịch" ${ready ? "" : "hidden"}>${icon("i-check")}</button>
     <div class="foot">${ring(c.score)}<div class="cap">${esc(c.title)}</div></div></article>`;
 }
@@ -565,7 +566,7 @@ function clipDetail(c) {
   const sigs = Object.entries(c.signals || {}).filter(([k]) => SIG[k]);
   const fellBack = c.layout_used && c.layout && c.layout_used !== c.layout;
   return `<div class="player">
-      ${ready ? `<video src="${c.video_url}" poster="${c.thumb_url}" controls playsinline preload="metadata"></video>` : `<div class="vph skel"></div>`}
+      ${ready ? `<video src="${c.video_url}" poster="${c.thumb_url}" controls playsinline preload="metadata"></video>` : c.thumb_url && !["queued", "rendering"].includes(c.status) ? `<img src="${c.thumb_url}" alt="" title="Video đã xoá khỏi máy">` : `<div class="vph skel"></div>`}
       <div class="facts">
         <div class="score-big">${ring(c.score)}<div class="meta"><span class="tc">${tc(abs + c.start)} → ${tc(abs + c.end)}</span><br>${Math.round(c.secs || c.end - c.start)} giây</div></div>
         <h3>${stream(c.title)}</h3>
@@ -996,25 +997,38 @@ async function viewAccounts() {
 }
 
 // ---------------- shell ----------------
+const heat = (v) => (v >= 90 ? "hot" : v >= 70 ? "warm" : "");
+async function quota(refresh = false) {
+  const el = $("#sys");
+  if (!el.firstChild) {
+    const c = (cls, r) => `<circle class="${cls}" cx="23" cy="23" r="${r}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>`;
+    el.innerHTML = `<button class="quota" aria-label="Quota Claude"><div class="gauge"><svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="21"/><circle class="bgc" cx="23" cy="23" r="16.5"/>${c("fg", 21)}${c("week", 16.5)}</svg><span class="num">–</span></div><div class="qpop"></div></button>`;
+    $(".quota", el).onclick = () => quota(true);
+  }
+  let q;
+  try { q = await api(`/api/quota${refresh ? "?refresh=1" : ""}`); } catch { return; }
+  const s = q.session?.used ?? 0, w = q.week?.used ?? 0;
+  $(".gauge span", el).textContent = q.error ? "–" : q.loading ? "…" : `${s}%`;
+  for (const [cls, v] of [["fg", s], ["week", w]]) { const c = $(`.${cls}`, el); c.style.strokeDashoffset = 100 - v; c.style.opacity = v ? 1 : 0; c.setAttribute("class", `${cls} ${heat(v)}`); }
+  const row = (name, x, cls) => `<p><span>${name}</span><em>${x?.used ?? 0}%</em><i class="${cls} ${heat(x?.used ?? 0)}" style="--v:${x?.used ?? 0}"></i><small>${x?.resets ? `Làm mới ${esc(x.resets)}` : "Chưa bắt đầu phiên"}</small></p>`;
+  $(".qpop", el).innerHTML = `<b>Quota Claude đã dùng${q.profile ? ` · ${esc(q.profile)}` : ""}</b>${q.error ? `<small>${esc(q.error)}</small>` : row("Phiên 5 giờ", q.session, "") + row("Tuần này", q.week, "week")}`;
+  if (q.loading) setTimeout(quota, 2500);
+}
 async function sys() {
+  if (document.hidden) return;
   try {
-    const s = await api("/api/system");
-    const [name, util, used, total] = (s.gpu || "").split(",").map((x) => x.trim());
-    const busy = !!s.current;
-    const r = 20, len = 2 * Math.PI * r, pct = Math.min(100, +util || 0);
-    const tip = `${name ? `${name.replace("NVIDIA GeForce ", "")} · GPU ${util}% · ${(used / 1024).toFixed(1)}/${(total / 1024).toFixed(1)} GB\n` : ""}${busy ? (s.current.kind === "job" ? "Đang xử lý 1 video" : "Đang dựng lại 1 clip") : "Đang rảnh"}${s.queued ? ` · ${s.queued} chờ` : ""}\nĐã đăng 7 ngày: ${s.posted_week}`;
-    const el = $("#sys");
-    if (!el.firstChild) el.innerHTML = `<div class="gauge"><svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="${r}"/><circle class="fg" cx="23" cy="23" r="${r}" stroke-dasharray="${len}" stroke-dashoffset="${len}"/></svg><span class="num"></span></div><span class="dot"></span>`;
-    el.title = tip;
-    $(".gauge .fg", el).style.strokeDashoffset = len * (1 - pct / 100);
-    $(".gauge span", el).textContent = name ? `${pct}%` : "–";
-    $(".dot", el).classList.toggle("live", busy);
-    const b = $("#nav-queued");
-    const n = s.queued + (s.current?.kind === "job" ? 1 : 0);
+    const s = await api("/api/system"), b = $("#nav-queued"), n = s.queued + (s.current?.kind === "job" ? 1 : 0);
     b.hidden = !n;
     b.textContent = n;
   } catch {}
 }
+$("#theme").onclick = () => {
+  const d = document.documentElement, next = d.dataset.theme === "light" ? "dark" : "light";
+  d.classList.add("flip");
+  d.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("flip")));
+};
 
 function moveGlow() {
   const on = $(".rail nav a.on"), g = $("#nav-glow");
@@ -1054,4 +1068,6 @@ window.addEventListener("hashchange", route);
 document.fonts?.ready.then(() => placeThumbs());
 route();
 sys();
-setInterval(sys, 4000);
+quota();
+setInterval(sys, 5000);
+setInterval(() => document.hidden || quota(), 60000);

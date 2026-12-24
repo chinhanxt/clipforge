@@ -204,3 +204,10 @@ def test_uploaded_file_keeps_its_own_name(tmp_path):
     p = tmp_path / "1798017603-My video.mp4"
     p.write_bytes(b"x")
     assert fetch.probe(str(p))["title"] == "My video"
+
+
+def test_claude_quota_is_read_from_the_cli():
+    t = "Current session: 13% used · 10m of 5h · resets Dec 24, 1:20pm (Asia/Ho_Chi_Minh)\nCurrent week (all models): 2% used · day 2 of 7 · resets Dec 30, 6am (Asia/Ho_Chi_Minh)\n"
+    assert providers.read_quota(t) == {"session": {"used": 13, "resets": "13:20 ngày 24/12"}, "week": {"used": 2, "resets": "06:00 ngày 30/12"}}
+    assert "session" not in providers.read_quota("Current week (all models): 96% used · resets Dec 28, 2pm (x)")
+    assert providers.read_quota("Estimated cost: $0") == {}
