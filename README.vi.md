@@ -30,6 +30,10 @@ Mẫu làm phần hình, AI chỉ chọn và điền chữ,<br>nên clip nào c�
 <td width="50%" valign="top"><img src="docs/images/library.webp" alt="Thư viện"><h3>Clip có điểm và lý do</h3>Chấm theo độ to, phản ứng và chỗ người xem tua lại nhiều.</td>
 </tr>
 <tr>
+<td valign="top"><img src="docs/images/chat.webp" alt="Trò chuyện"><h3>Cứ nói là làm</h3>Nhắn Claude bằng lời thường. Claude tìm clip, sửa, xem lại khung hình rồi xuất, từng bước đều hiện ra.</td>
+<td valign="top"><img src="docs/images/queue.webp" alt="Hàng đợi"><h3>Hàng đợi tự chạy</h3>Xếp nhiều video dài cùng lúc, máy làm lần lượt và hiện tiến độ từng bước.</td>
+</tr>
+<tr>
 <td valign="top"><img src="docs/images/ai.webp" alt="Cắm AI"><h3>Cắm AI nào cũng được</h3>Kéo dây từ việc sang AI: Claude, Codex, Gemini, Grok, Antigravity hoặc máy chủ kiểu OpenAI. Hết lượt thì AI kế làm tiếp.</td>
 <td valign="top"><img src="docs/images/accounts.webp" alt="Tài khoản"><h3>Mỗi AI nhiều tài khoản</h3>Đăng nhập ngay trên web hoặc dán khoá API. Mỗi tài khoản một thư mục trên máy bạn, không vào git.</td>
 </tr>
@@ -39,7 +43,7 @@ Mẫu làm phần hình, AI chỉ chọn và điền chữ,<br>nên clip nào c�
 </tr>
 </table>
 
-**Còn có:** cắt bằng cách bôi chữ · chat với Claude, Claude tự xem lại khung hình vừa sửa · mỗi thay đổi là một phiên bản quay lại được · học phong cách từ video bất kỳ · dịch phụ đề · lồng tiếng clip không lời · bỏ khoảng lặng · giao diện sáng và tối.
+**Còn có:** cắt bằng cách bôi chữ · mỗi thay đổi là một phiên bản quay lại được · học phong cách từ video bất kỳ · dịch phụ đề · lồng tiếng clip không lời · bỏ khoảng lặng · giao diện sáng và tối.
 
 <div align="center"><img src="docs/images/templates.gif" width="100%" alt="Các mẫu đang chạy"></div>
 
@@ -53,6 +57,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./clipforge.sh doctor      # máy còn thiếu gì
 ./run.sh                   # http://127.0.0.1:7860
 ```
+
+<img src="docs/images/create.webp" width="100%" alt="Trang Tạo clip">
+
+Dán link hoặc thả file, chọn phong cách hoặc để AI chọn, rồi bấm **Tạo clip**.
 
 ## Dòng lệnh
 

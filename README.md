@@ -50,6 +50,18 @@ Every moment gets a score with the reason behind it: loudness, reactions, and wh
 </tr>
 <tr>
 <td valign="top">
+<img src="docs/images/chat.webp" alt="Chat with Claude">
+<h3>Just ask</h3>
+Tell Claude what you want in plain words. It finds clips, edits them, looks at the frames and exports. Every step is shown.
+</td>
+<td valign="top">
+<img src="docs/images/queue.webp" alt="Work queue">
+<h3>A queue that keeps going</h3>
+Line up several long videos. They run one after another, with live progress for each step.
+</td>
+</tr>
+<tr>
+<td valign="top">
 <img src="docs/images/ai.webp" alt="AI patch bay">
 <h3>Plug in any AI</h3>
 Drag a cable from a task to a model. Claude, Codex, Gemini, Grok, Antigravity or any OpenAI-style server. When one runs out, the next takes over.
@@ -74,7 +86,7 @@ Pick clips, a day and a gap. See the week before you commit. Nothing is posted w
 </tr>
 </table>
 
-**And also:** edit by selecting words · chat with Claude that looks at the frames it changed · every change is a version you can go back to · learn a style from any video · translated captions · narration for clips without speech · silence removal · light and dark interface.
+**And also:** edit by selecting words · every change is a version you can go back to · learn a style from any video · translated captions · narration for clips without speech · silence removal · light and dark interface.
 
 ## Quick start
 
@@ -90,6 +102,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./clipforge.sh doctor      # tells you what is missing
 ./run.sh                   # http://127.0.0.1:7860
 ```
+
+<img src="docs/images/create.webp" width="100%" alt="Start page: paste a link or drop a file">
 
 Paste a link or drop a file, choose a style or leave it to the AI, press **Tạo clip**. The interface is in Vietnamese; clips can be in any language Whisper understands.
 
